@@ -1,7 +1,7 @@
 {
   "title": "Statistical Learning for Data Science: Theory, Inference, Prediction, and Computational Applications. First-edition companion",
   "upload_type": "software",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "creators": [
     {
       "name": "Essilfie, Felix Larry"
@@ -20,5 +20,6 @@
   ],
   "language": "eng",
   "access_right": "open",
-  "license": "other-closed"
+  "license": "other-closed",
+  "imprint_publisher": "MetricScholar Press"
 }

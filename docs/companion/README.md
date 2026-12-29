@@ -1,7 +1,7 @@
 # Companion files
 
 *Statistical Learning for Data Science: Theory, Inference, Prediction, and Computational Applications*
-Felix Larry Essilfie, PhD. MetricScholar Press. First edition. Companion files, version 1.0.0.
+Felix Larry Essilfie, PhD. MetricScholar Press. First edition. Companion files, version 1.0.1.
 
 ## What is here
 - `chapter_01` to `chapter_30`: the listings as printed, the data they read, what they print
@@ -16,7 +16,8 @@ Copy the folder, open a terminal inside it and type, for example,
     Rscript listing_9_2.R
 
 Chapters 10 and 19 print fragments that work on data already in memory. In those folders run
-`python run_listings.py` and `Rscript run_listings.R`. The listings are in the folder `listings`.
+`python run_listings.py` and `Rscript run_listings.R`. The listings are in the folder `listings`,
+and what they print is in `outputs/run_listings_python_output.txt` and `outputs/run_listings_R_output.txt`.
 Other versions of the software may change the last digits.
 
 Longest running times on two processors: Listing 24.2 about seven minutes, Listing 13.2 about

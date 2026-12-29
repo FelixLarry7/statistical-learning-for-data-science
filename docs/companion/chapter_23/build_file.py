@@ -1,4 +1,4 @@
-# Builds chile_households.csv from the Casen 2017 person file (see the note in the companion's README)
+# Builds chile_households.csv from the Casen 2017 person file. See readme.txt for the file and its source.
 import numpy as np
 import pandas as pd
 
@@ -18,4 +18,6 @@ d = pd.DataFrame({"region": h.region, "stratum": h.varstrat, "psu": pd.factorize
     "bare_floor": (h.v4 >= 4).astype(int), "no_mains_water": (h.v20 >= 4).astype(int), "no_sewer": (h.v23 >= 2).astype(int),
     "owner": (h.v13 <= 4).astype(int), "small": (h.v12 <= 2).astype(int), "wood_stove": h.v36a.isin([4, 5]).astype(int),
     "broadband": (h.r17a == 1).astype(int), "cars": h.r15.where(h.r15 < 9).fillna(0).clip(upper=3).astype(int)})
+whole = ["region", "stratum", "weight", "size", "head_age"]
+d[whole] = d[whole].astype(int)               # written as 39, not 39.0
 d.to_csv("chile_households.csv", index=False)

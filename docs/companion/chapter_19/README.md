@@ -8,6 +8,9 @@ Written by Claude, an AI system. Not independently reviewed.
     Rscript run_listings.R          # Listing 19.3 and two further comparisons
     python compare_with_R.py        # the gaps in Table 19.6
 
+What the first two print is recorded in `outputs/run_listings_python_output.txt` and
+`outputs/run_listings_R_output.txt`.
+
 ## Repeat the experiment
     cd experiment
     gcc -O3 -march=native -ffast-math -fopenmp-simd -shared -fPIC -o libmsplearn3.so msplearn.c msplasso.c -lm

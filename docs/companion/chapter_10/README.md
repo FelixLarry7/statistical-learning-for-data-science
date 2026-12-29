@@ -7,6 +7,10 @@ Written by Claude, an AI system. Not independently reviewed.
     python run_listings.py
     Rscript run_listings.R
 
+What they print is recorded in `outputs/run_listings_python_output.txt` and
+`outputs/run_listings_R_output.txt`. They hold the checks of Listings 10.3 and 10.4
+and the intervals of Listing 10.5.
+
 ## Repeat the experiment
     cd experiment
     gcc -O3 -march=native -fopenmp-simd -shared -fPIC -o libmsplasso.so msplasso.c -lm
