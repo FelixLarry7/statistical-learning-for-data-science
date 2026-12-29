@@ -1,0 +1,3 @@
+like days: error 50.2, covered 77%, cost at the median 112, at the critical quantile 86
+boosting: error 46.7, covered 80%, cost at the median 108, at the critical quantile 77
+boosting, weather known: error 39.9, covered 82%, cost at the median 91, at the critical quantile 73

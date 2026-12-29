@@ -1,0 +1,9 @@
+prevalence 48.7 
+                  gap 2.5 % 97.5 %
+Asian             6.5   0.3   12.8
+Black             9.9   5.7   14.1
+Mexican American -3.9  -8.8    1.1
+Other Hispanic   -3.2  -7.2    0.8
+Other or mixed   -0.5  -6.4    5.4
+White            -1.6  -3.8    0.7
+never told -11.5 s.e. 1.3 

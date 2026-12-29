@@ -1,0 +1,5 @@
+m 1  one tree 0.2799  500 trees 0.2335 
+m 2  one tree 0.3244  500 trees 0.2319 
+m 4  one tree 0.3508  500 trees 0.2349 
+m 8  one tree 0.3644  500 trees 0.2373 
+out-of-bag error, m = 2: 0.2294 

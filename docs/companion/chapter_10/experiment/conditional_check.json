@@ -1,0 +1,11 @@
+{
+ "intervals": 684,
+ "finite": 630,
+ "truncation_gap": 1.3555989664126855e-11,
+ "limits_differ_over_003se": 31,
+ "largest_gap_se": 1.7619461525967135,
+ "our_tail_error": 4.2425982108255587e-13,
+ "package_tail_error": 0.022218131352426125,
+ "infinite_in_R": 54,
+ "beyond_100se_ours": 54
+}

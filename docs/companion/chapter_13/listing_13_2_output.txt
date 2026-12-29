@@ -1,0 +1,2 @@
+reported   nested       sd      var 
+  0.0763   0.0784   0.0021   0.0980 

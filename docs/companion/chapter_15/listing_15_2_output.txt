@@ -1,0 +1,2 @@
+     raw    shift logistic isotonic constant    slope 
+  0.3162   0.3173   0.2426   0.2447   0.2512   0.1523 

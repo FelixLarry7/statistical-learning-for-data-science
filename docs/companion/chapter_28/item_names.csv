@@ -1,0 +1,203 @@
+code,name
+SA0,All items
+SA0E,Energy
+SA0L1,All items less food
+SA0L12,All items less food and shelter
+SA0L12E,"All items less food, shelter, and energy"
+SA0L12E4,"All items less food, shelter, energy, and used cars and trucks"
+SA0L1E,All items less food and energy
+SA0L2,All items less shelter
+SA0L5,All items less medical care
+SA0LE,All items less energy
+SA311,Apparel less footwear
+SAA,Apparel
+SAA1,Men's and boys' apparel
+SAA2,Women's and girls' apparel
+SAC,Commodities
+SACE,Energy commodities
+SACL1,Commodities less food
+SACL11,Commodities less food and beverages
+SACL1E,Commodities less food and energy commodities
+SACL1E4,"Commodities less food, energy, and used cars and trucks"
+SAD,Durables
+SAF,Food and beverages
+SAF1,Food
+SAF11,Food at home
+SAF111,Cereals and bakery products
+SAF112,"Meats, poultry, fish, and eggs"
+SAF1121,"Meats, poultry, and fish"
+SAF11211,Meats
+SAF113,Fruits and vegetables
+SAF1131,Fresh fruits and vegetables
+SAF114,Nonalcoholic beverages and beverage materials
+SAF115,Other food at home
+SAF116,Alcoholic beverages
+SAG,Other goods and services
+SAG1,Personal care
+SAH,Housing
+SAH1,Shelter
+SAH2,Fuels and utilities
+SAH21,Household energy
+SAH3,Household furnishings and operations
+SAM,Medical care
+SAM1,Medical care commodities
+SAM2,Medical care services
+SAN,Nondurables
+SAN1D,Domestically produced farm food
+SANL1,Nondurables less food
+SANL11,Nondurables less food and beverages
+SANL113,"Nondurables less food, beverages, and apparel"
+SANL13,Nondurables less food and apparel
+SAS,Services
+SAS24,Utilities and public transportation
+SAS2RS,Rent of shelter
+SAS367,Other services
+SAS4,Transportation services
+SASL2RS,Services less rent of shelter
+SASL5,Services less medical care services
+SASLE,Services less energy services
+SAT,Transportation
+SAT1,Private transportation
+SEAA,Men's apparel
+SEAA01,"Men's suits, sport coats, and outerwear"
+SEAA02,"Men's underwear, nightwear, swimwear and accessories"
+SEAA04,Men's pants and shorts
+SEAB,Boys' apparel
+SEAC,Women's apparel
+SEAC01,Women's outerwear
+SEAC02,Women's dresses
+SEAD,Girls' apparel
+SEAE,Footwear
+SEAE01,Men's footwear
+SEAE02,Boys' and girls' footwear
+SEAE03,Women's footwear
+SEAF,Infants' and toddlers' apparel
+SEAG,Jewelry and watches
+SEAG01,Watches
+SEAG02,Jewelry
+SEEB,"Tuition, other school fees, and childcare"
+SEEB01,College tuition and fees
+SEEB02,Elementary and high school tuition and fees
+SEEC01,Postage
+SEFA,Cereals and cereal products
+SEFA01,Flour and prepared flour mixes
+SEFA02,Breakfast cereal
+SEFA03,"Rice, pasta, cornmeal"
+SEFB,Bakery products
+SEFB03,"Cakes, cupcakes, and cookies"
+SEFB04,Other bakery products
+SEFC,Beef and veal
+SEFC01,Uncooked ground beef
+SEFD,Pork
+SEFD02,Ham
+SEFD03,Pork chops
+SEFE,Other meats
+SEFF,Poultry
+SEFG,Fish and seafood
+SEFH,Eggs
+SEFJ,Dairy and related products
+SEFJ02,Cheese and related products
+SEFJ03,Ice cream and related products
+SEFK,Fresh fruits
+SEFK01,Apples
+SEFK02,Bananas
+SEFL,Fresh vegetables
+SEFL01,Potatoes
+SEFL02,Lettuce
+SEFL03,Tomatoes
+SEFL04,Other fresh vegetables
+SEFN01,Carbonated drinks
+SEFP01,Coffee
+SEFR,Sugar and sweets
+SEFR01,Sugar and sugar substitutes
+SEFS,Fats and oils
+SEFT,Other foods
+SEFT01,Soups
+SEFT02,Frozen and freeze dried prepared foods
+SEFT03,Snacks
+SEFT04,"Spices, seasonings, condiments, sauces"
+SEFV,Food away from home
+SEFW,Alcoholic beverages at home
+SEFW01,"Beer, ale, and other malt beverages at home"
+SEFW02,Distilled spirits at home
+SEFW03,Wine at home
+SEFX,Alcoholic beverages away from home
+SEGA,Tobacco and smoking products
+SEGB,Personal care products
+SEGB02,"Cosmetics, perfume, bath, nail preparations and implements"
+SEGC,Personal care services
+SEGD,Miscellaneous personal services
+SEGD02,Funeral expenses
+SEGD05,Financial services
+SEHA,Rent of primary residence
+SEHB01,Lodging while at school
+SEHB02,Other lodging away from home including hotels and motels
+SEHC,Owners' equivalent rent of residences
+SEHC01,Owners' equivalent rent of primary residence
+SEHE,Fuel oil and other fuels
+SEHE01,Fuel oil
+SEHE02,"Propane, kerosene, and firewood"
+SEHF,Energy services
+SEHF01,Electricity
+SEHF02,Utility (piped) gas service
+SEHG01,Water and sewerage maintenance
+SEHG02,Garbage and trash collection
+SEHJ,Furniture and bedding
+SEHJ01,Bedroom furniture
+SEHL01,"Clocks, lamps, and decorator items"
+SEHN,Housekeeping supplies
+SEMC,Professional services
+SEMC01,Physicians' services
+SEMC02,Dental services
+SEMC03,Eyeglasses and eye care
+SEMD,Hospital and related services
+SEMF01,Prescription drugs
+SERA01,Televisions
+SERA02,"Cable, satellite, and live streaming television service"
+SERA05,Audio equipment
+SERB01,Pets and pet products
+SERC,Sporting goods
+SERC01,Sports vehicles including bicycles
+SERC02,Sports equipment
+SERD01,Photographic equipment and supplies
+SERE01,Toys
+SERF02,Admissions
+SERG,Recreational reading materials
+SETA01,New vehicles
+SETA02,Used cars and trucks
+SETB,Motor fuel
+SETB01,Gasoline (all types)
+SETC,Motor vehicle parts and equipment
+SETC01,Tires
+SETD,Motor vehicle maintenance and repair
+SETD02,Motor vehicle maintenance and servicing
+SETG,Public transportation
+SETG01,Airline fares
+SETG02,Other intercity transportation
+SETG03,Intracity transportation
+SS02011,White bread
+SS02021,Bread other than white
+SS02041,Fresh cakes and cupcakes
+SS02042,Cookies
+SS02063,"Fresh sweetrolls, coffeecakes, doughnuts"
+SS0206A,"Crackers, bread, and cracker products"
+SS0206B,"Frozen and refrigerated bakery products, pies, tarts, turnovers"
+SS04011,Bacon and related products
+SS04031,"Ham, excluding canned"
+SS05011,Frankfurters
+SS06011,Fresh whole chicken
+SS06021,Fresh and frozen chicken parts
+SS07011,Shelf stable fish and seafood
+SS09011,Fresh whole milk
+SS10011,Butter
+SS11031,"Oranges, including tangerines"
+SS14011,Frozen vegetables
+SS16011,Margarine
+SS20022,"Distilled spirits, excluding whiskey, at home"
+SS30021,Laundry equipment
+SS33032,"Stationery, stationery supplies, gift wrap"
+SS45011,New cars
+SS45021,New trucks
+SS47014,"Gasoline, unleaded regular"
+SS47016,"Gasoline, unleaded premium"
+SS48021,Vehicle parts and equipment other than tires

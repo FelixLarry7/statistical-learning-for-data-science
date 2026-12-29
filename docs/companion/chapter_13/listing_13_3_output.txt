@@ -1,0 +1,13 @@
+      none bonferroni       holm         BH         BY 
+         9          7          7          8          7 
+             name  round effect_sd  none  holm    BH    BY
+     sav_totalamt  first      0.32 0.000 0.000 0.000 0.000
+   ranimals_month second      0.32 0.000 0.000 0.000 0.001
+     sav_totalamt second      0.39 0.000 0.001 0.000 0.001
+ asset_prod_index second      0.25 0.000 0.011 0.003 0.013
+      asset_index second      0.25 0.000 0.014 0.003 0.013
+ asset_prod_index  first      0.22 0.001 0.028 0.005 0.022
+      asset_index  first      0.22 0.001 0.040 0.007 0.029
+  ibusiness_month second      0.27 0.008 0.226 0.035 0.146
+  ibusiness_month  first      0.16 0.033 0.886 0.128 0.529
+   asset_hh_index second      0.15 0.103 1.000 0.359 1.000

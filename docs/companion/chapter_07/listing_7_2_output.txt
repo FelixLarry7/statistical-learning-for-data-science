@@ -1,0 +1,6 @@
+                  b classical    HC0 village
+(Intercept)  0.0045    0.0244 0.0247  0.0430
+x            0.1498    0.0211 0.0200  0.0225
+business     0.1997    0.0452 0.0467  0.0566
+loan        -0.2274    0.0550 0.0461  0.0548
+mean 53.95  log link 53.95  exp of log fit 43.68 

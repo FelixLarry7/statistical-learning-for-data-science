@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Chapter 26: Public Health Risk and Statistical Uncertainty | Statistical Learning for Data Science</title><meta name="description" content="Listings, output, figures and data of Chapter 26, Public Health Risk and Statistical Uncertainty."><link rel="icon" href="assets/metricscholar-icon.svg" type="image/svg+xml"><link rel="stylesheet" href="assets/site.css"></head>
+<body><a class="skip" href="#main">Skip to the content</a><header class="m"><div class="w"><a href="index.html" aria-label="MetricScholar, companion home"><img src="assets/metricscholar-logo.svg" alt="MetricScholar" width="1320" height="638"></a><nav class="n" aria-label="Main"><a href="index.html">Chapters</a><a href="lab.html">Experiment</a><a href="data.html">Data</a><a href="downloads.html">Downloads</a><a href="cite.html">Cite</a><a href="corrections.html">Corrections</a></nav></div></header>
+<main id="main"><div class="w"><p class="crumb"><a href="index.html">Chapters</a></p><p class="crumb">Chapter 26</p><h1>Public Health Risk and Statistical Uncertainty</h1><blockquote class="epi"><p>“A risk score that is calibrated for a whole population can be wrong, in opposite directions, for two groups within it.”</p><p class="by">Felix Larry Essilfie, PhD</p></blockquote><div class="t"><div class="panel"><h2 class="pt">Learning objectives</h2><p>After studying this chapter, you should be able to:</p><ol><li><b>Construct</b> an outcome before modelling (Section 26.1).</li><li><b>Report</b> calibration within groups with intervals (Section 26.4).</li><li><b>State</b> the effect of survey non-response on the conclusions (Section 26.5).</li></ol></div></div><section><h2 id="listings">Listings</h2><div class="listing"><p class="strip" id="listing-26-1"><b>Listing 26.1</b> Python: Weighted models and calibration by group</p><div class="cb"><pre tabindex="0"><code>import numpy as np
+import pandas as pd
+import statsmodels.api as sm
+import statsmodels.formula.api as smf
+from sklearn.metrics import roc_auc_score
+
+d = pd.read_csv("adults.csv")
+d["a"] = (d.age - 50) / 10
+d = d[d.high.notna() &amp; (d.weight &gt; 0)]            # examined, with a reading
+early, late = d[d.period != "2021-2023"], d[d.period == "2021-2023"]
+f = ("high ~ (a + I(a**2) + I(a**3)) * female + bmi + I(bmi**2) + a:bmi"
+     " + waist + diabetes + smoking + C(schooling) + income + income_known"
+     " + regular_care + insured")
+
+def gap(t, p, group):
+    """Observed minus stated risk in a group, with design-based error."""
+    w = t.weight * group
+    g = (w * (t.high - p)).sum() / w.sum()
+    z = (w * (t.high - p - g) / w.sum()).groupby([t.stratum, t.psu]).sum()
+    k = z.groupby(level=0).transform("size")
+    c = z - z.groupby(level=0).transform("mean")
+    v = (k / (k - 1) * c ** 2).sum()
+    return f"{100 * g:6.1f} ({100 * v ** 0.5:.1f})"
+
+for name, form in (("without race", f), ("with race", f + " + race")):
+    m = smf.glm(form, early, family=sm.families.Binomial(),
+                freq_weights=early.weight / early.weight.mean()).fit()
+    p = m.predict(late)
+    print(name, "| area under the curve",
+          round(roc_auc_score(late.high, p, sample_weight=late.weight), 3))
+    print("  everyone", gap(late, p, 1))
+    for r in ("White", "Black", "Asian", "Mexican American"):
+        print(" ", r, gap(late, p, late.race == r))
+    print("  never told", gap(late, p, late.told == 0))</code></pre></div><p class="fl"><a href="companion/chapter_26/listing_26_1.py" download>listing_26_1.py</a></p><details open><summary class="fl">Recorded output</summary><pre class="out" tabindex="0">without race | area under the curve 0.786
+  everyone   -0.1 (0.9)
+  White   -1.6 (1.1)
+  Black    9.9 (2.0)
+  Asian    6.5 (2.9)
+  Mexican American   -3.9 (2.3)
+  never told  -11.5 (1.3)
+with race | area under the curve 0.79
+  everyone   -0.1 (0.8)
+  White    0.2 (1.1)
+  Black    0.2 (2.1)
+  Asian   -0.9 (2.9)
+  Mexican American    2.5 (2.4)
+  never told  -11.2 (1.1)</pre></details></div><div class="listing"><p class="strip" id="listing-26-2"><b>Listing 26.2</b> R: The survey package</p><div class="cb"><pre tabindex="0"><code>library(survey)
+d &lt;- read.csv("adults.csv")
+d$a &lt;- (d$age - 50) / 10
+d &lt;- d[!is.na(d$high) &amp; d$weight &gt; 0, ]
+all &lt;- svydesign(ids = ~psu, strata = ~stratum, weights = ~weight, data = d)
+early &lt;- subset(all, period != "2021-2023")
+m &lt;- svyglm(high ~ (a + I(a^2) + I(a^3)) * female + bmi + I(bmi^2) + a:bmi +
+              waist + diabetes + smoking + factor(schooling) + income +
+              income_known + regular_care + insured,
+            design = early, family = quasibinomial())
+late &lt;- subset(all, period == "2021-2023")
+late &lt;- update(late, gap = 100 * (high - predict(m, late$variables,
+                                                 type = "response")))
+cat("prevalence", round(100 * coef(svymean(~high, late)), 1), "\n")
+r &lt;- svyby(~gap, ~race, late, svymean)
+ci &lt;- confint(r, df = degf(late))                 # 15 degrees of freedom
+print(cbind(gap = round(r$gap, 1), round(ci, 1)))
+u &lt;- svymean(~gap, subset(late, told == 0))
+cat("never told", round(coef(u), 1), "s.e.", round(SE(u), 1), "\n")</code></pre></div><p class="fl"><a href="companion/chapter_26/listing_26_2.R" download>listing_26_2.R</a></p><details open><summary class="fl">Recorded output</summary><pre class="out" tabindex="0">prevalence 48.7 
+                  gap 2.5 % 97.5 %
+Asian             6.5   0.3   12.8
+Black             9.9   5.7   14.1
+Mexican American -3.9  -8.8    1.1
+Other Hispanic   -3.2  -7.2    0.8
+Other or mixed   -0.5  -6.4    5.4
+White            -1.6  -3.8    0.7
+never told -11.5 s.e. 1.3</pre></details></div></section><section><h2 id="figures">Figures</h2><figure id="figure-26-1"><figcaption class="strip"><b>Figure 26.1</b> Right on average</figcaption><img src="assets/figures/fig_26_1.webp" loading="lazy" width="1800" height="817" alt="Calibration and prediction sets in 2021 to 2023: left, stated against observed risk in tenths; the score fits all adults and overstates the risk of those never told. Right, coverage of 90 per cent sets and share with both answers, by group."/><p class="note"><i>Note.</i> Left: ten groups of equal population, ordered by stated risk. Right: prediction sets built to cover 90 per cent; the share covered with 95 per cent intervals, and the share of sets that contain both answers. Score without race and ethnicity, adults examined from August 2021 to August 2023. Intervals from the survey design. Data: Samara and Harry (2026); our calculations.</p></figure><figure id="figure-26-2"><figcaption class="strip"><b>Figure 26.2</b> What race and ethnicity change</figcaption><img src="assets/figures/fig_26_2.webp" loading="lazy" width="1800" height="720" alt="Fairness by group: observed minus stated risk (left) and share of raised blood pressure missed (right), five groups, score without and with race and ethnicity. Without, risk of Black adults is understated by 9.9 points."/><p class="note"><i>Note.</i> Left: positive values mean that the score understates the risk. Right: adults with raised blood pressure whose stated risk is below one half. 95 per cent intervals from the survey design with 15 degrees of freedom. Data: Samara and Harry (2026); our calculations.</p></figure></section><section class="t"><h2 id="work">Data and practical work</h2><div class="panel" id="data-26"><h3 class="pt">Appendix 26A | Data sources</h3><p><b>Survey.</b> Adults aged 20 and over, from the harmonised file of Samara and Harry (2026), licence CC BY 4.0. The original files are published by the National Center for Health Statistics. Pregnant women cannot be recognised in the file and are included.</p><p><b>Pressure.</b> Mean of up to three readings. Diastolic readings of zero are left out.</p><p><b>Weights.</b> Examination weights, multiplied by 2/5.2 and 3.2/5.2 for the first two periods, which are pooled.</p><p><b>Seeds.</b> 2601 for the five folds of clusters behind the prediction sets, 100 to 119 for the imputations, 1 for boosting.</p></div><div class="panel" id="practical-26"><h3 class="pt">Reproducibility and practical work</h3><ol><li><b>Another line.</b> Repeat Listing 26.1 with 140/90 and compare the gaps by group.</li><li><b>A score for the undetected.</b> Fit the model to adults never told, and find the threshold at which one invited person in two has raised pressure.</li><li><b>Your own country.</b> Find out the response rate of a national health survey, and compute what a difference of 5 points among those not seen would do to its main result.</li></ol></div></section><section><h2 id="files">Files of this chapter</h2><div class="tw"><table><thead><tr><th scope="col">File</th><th scope="col" class="r">Size</th></tr></thead><tbody><tr><td><a href="companion/chapter_26/adults.csv">adults.csv</a></td><td class="r">2.3 MB</td></tr><tr><td><a href="companion/chapter_26/build_file.py">build_file.py</a></td><td class="r">1 kB</td></tr><tr><td><a href="companion/chapter_26/coverage.csv">coverage.csv</a></td><td class="r">1 kB</td></tr><tr><td><a href="companion/chapter_26/errors.csv">errors.csv</a></td><td class="r">1 kB</td></tr><tr><td><a href="companion/chapter_26/figures/fig_26_1.pdf">figures/fig_26_1.pdf</a></td><td class="r">10 kB</td></tr><tr><td><a href="companion/chapter_26/figures/fig_26_2.pdf">figures/fig_26_2.pdf</a></td><td class="r">10 kB</td></tr><tr><td><a href="companion/chapter_26/groups.csv">groups.csv</a></td><td class="r">1 kB</td></tr><tr><td><a href="companion/chapter_26/listing_26_1.py">listing_26_1.py</a></td><td class="r">2 kB</td></tr><tr><td><a href="companion/chapter_26/listing_26_1_output.txt">listing_26_1_output.txt</a></td><td class="r">1 kB</td></tr><tr><td><a href="companion/chapter_26/listing_26_2.R">listing_26_2.R</a></td><td class="r">1 kB</td></tr><tr><td><a href="companion/chapter_26/listing_26_2_output.txt">listing_26_2_output.txt</a></td><td class="r">1 kB</td></tr><tr><td><a href="companion/chapter_26/never_told.csv">never_told.csv</a></td><td class="r">1 kB</td></tr></tbody></table></div></section><nav class="pn" aria-label="Chapters"><a href="ch25.html">Chapter 25</a><a href="ch27.html">Chapter 27</a></nav></div></main>
+<footer><div class="w"><p>Statistical Learning for Data Science: Theory, Inference, Prediction, and Computational Applications. Felix Larry Essilfie, PhD. First edition, MetricScholar Press.</p><p>Companion version 1.0.0. The original companion materials are free to download and use for personal study, teaching and research. All other rights are reserved. Third-party data, software and fonts keep their own terms.</p><p><a href="mailto:books@metricscholar.com">books@metricscholar.com</a></p></div></footer><script src="assets/copy.js"></script></body></html>

@@ -1,0 +1,3 @@
+design effect 2.90, effective size 207
+variance ratio 2.97
+naive 0.744, by village 0.948

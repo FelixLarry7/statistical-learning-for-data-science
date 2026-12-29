@@ -1,0 +1,5 @@
+left out     effect  std.err.  robustness   R2 on Y  R2 on D change
+nothing       0.257     0.034       0.111
+assets        0.563     0.033       0.232     0.1075   0.1618   0.306
+livestock     0.256     0.034       0.110     0.0054   0.0001   0.001
+savings       0.254     0.034       0.109     0.0007   0.0028   0.003

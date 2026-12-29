@@ -1,0 +1,9 @@
+estimate,value,se
+Raw gap,0.128,0.031
+Same village and season,0.173,0.043
+"Double ML, same village and season",0.161,0.042
+"Same farm, village and season",0.124,0.048
+Raw change,0.243,0.076
+"Double ML, village and season",0.119,0.077
+"Double ML, village by season",-0.057,0.067
+"Village by season, no covariates",-0.004,0.078

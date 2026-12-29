@@ -1,0 +1,12 @@
+setting  6: 2000 replications, 213.3 s elapsed, 425.4 processor-seconds
+setting  1: 2000 replications, 361.8 s elapsed, 721.5 processor-seconds
+setting  5: 2000 replications, 455.1 s elapsed, 907.3 processor-seconds
+setting  8: 2000 replications, 320.4 s elapsed, 638.4 processor-seconds
+setting 10: 2000 replications, 210.0 s elapsed, 419.1 processor-seconds
+setting 11: 2000 replications, 218.6 s elapsed, 436.0 processor-seconds
+setting 12: 2000 replications, 348.3 s elapsed, 695.2 processor-seconds
+setting  2: 2000 replications, 562.5 s elapsed, 1122.5 processor-seconds
+setting  7: 2000 replications, 729.1 s elapsed, 1455.5 processor-seconds
+setting  9: 2000 replications, 782.4 s elapsed, 1562.7 processor-seconds
+setting  3: 2000 replications, 724.0 s elapsed, 1446.9 processor-seconds
+setting  4: 2000 replications, 1000.7 s elapsed, 1997.7 processor-seconds

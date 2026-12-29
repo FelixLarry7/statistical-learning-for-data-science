@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Chapter 28: Macroeconomic Forecasting and Interval Evaluation | Statistical Learning for Data Science</title><meta name="description" content="Listings, output, figures and data of Chapter 28, Macroeconomic Forecasting and Interval Evaluation."><link rel="icon" href="assets/metricscholar-icon.svg" type="image/svg+xml"><link rel="stylesheet" href="assets/site.css"></head>
+<body><a class="skip" href="#main">Skip to the content</a><header class="m"><div class="w"><a href="index.html" aria-label="MetricScholar, companion home"><img src="assets/metricscholar-logo.svg" alt="MetricScholar" width="1320" height="638"></a><nav class="n" aria-label="Main"><a href="index.html">Chapters</a><a href="lab.html">Experiment</a><a href="data.html">Data</a><a href="downloads.html">Downloads</a><a href="cite.html">Cite</a><a href="corrections.html">Corrections</a></nav></div></header>
+<main id="main"><div class="w"><p class="crumb"><a href="index.html">Chapters</a></p><p class="crumb">Chapter 28</p><h1>Macroeconomic Forecasting and Interval Evaluation</h1><blockquote class="epi"><p>“An 80 per cent interval can reach its stated coverage on average by being too wide in calm months and too narrow when inflation turns.”</p><p class="by">Felix Larry Essilfie, PhD</p></blockquote><div class="t"><div class="panel"><h2 class="pt">Learning objectives</h2><p>After studying this chapter, you should be able to:</p><ol><li><b>Build</b> a forward validation that uses no future information (Section 28.2).</li><li><b>Compare</b> forecasts with a benchmark and test the difference (Section 28.3).</li><li><b>Trace</b> the coverage of an interval through a structural break (Section 28.4).</li></ol></div></div><section><h2 id="listings">Listings</h2><div class="listing"><p class="strip" id="listing-28-1"><b>Listing 28.1</b> Python: Rolling forecasts, a test and an interval</p><div class="cb"><pre tabindex="0"><code>import numpy as np
+import pandas as pd
+from scipy import stats
+
+p = pd.read_csv("cpi_items.csv", index_col="month")["SA0"]
+known = p.notna().to_numpy()                      # October 2025 is missing
+index = np.exp(np.log(p).interpolate())           # used for lags only
+y = (100 * (index / index.shift(12) - 1)).to_numpy()
+month, n = p.index.to_numpy(), len(p)
+LAGS, ALPHA = (0, 1, 2, 3, 6, 11), 0.2
+lags = np.column_stack([np.ones(n)] + [np.roll(y, k) for k in LAGS])
+first, start = 23, list(month).index("1998-01")
+
+def rolling(h):
+    """Forecast at t for t+h, from pairs whose outcome is known at t."""
+    rows = []
+    for t in range(start, n - h):
+        if not (known[t] and known[t + h]):
+            continue
+        s = np.arange(first, t - h + 1)
+        s = s[known[s] &amp; known[s + h]]
+        b = np.linalg.lstsq(lags[s], y[s + h] - y[s], rcond=None)[0]
+        rows.append((t, y[t + h] - y[t], y[t + h] - y[t] - lags[t] @ b))
+    return pd.DataFrame(rows, columns=["t", "none", "ar"])
+
+def compare(a, b, h):
+    """Diebold-Mariano test, corrected as in Harvey et al. (1997)."""
+    d = a ** 2 - b ** 2
+    m, c = len(d), d - d.mean()
+    v = sum((1 if k == 0 else 2) * c[k:] @ c[:m - k] for k in range(h)) / m
+    z = d.mean() / np.sqrt(v / m)
+    z *= np.sqrt((m + 1 - 2 * h + h * (h - 1) / m) / m)
+    return 2 * stats.t.sf(abs(z), m - 1)
+
+for h in (1, 3, 12):
+    e = rolling(h)
+    size = np.abs(e.ar.to_numpy())
+    half = np.full(len(e), np.nan)                # from errors seen so far
+    for i, t in enumerate(e.t):
+        seen = np.sort(size[e.t + h &lt;= t])
+        if len(seen) &gt;= 24:
+            half[i] = seen[min(int(np.ceil((len(seen) + 1) * (1 - ALPHA))),
+                               len(seen)) - 1]
+    year = np.array([int(month[t + h][:4]) for t in e.t])
+    hit, new = size &lt;= half, year &gt;= 2003
+    rmse = [np.sqrt(np.mean(e[c][new] ** 2)) for c in ("none", "ar")]
+    test = compare(e.none[new].to_numpy(), e.ar[new].to_numpy(), h)
+    print(f"{h:2} months: no change {rmse[0]:.2f}, lags {rmse[1]:.2f},",
+          f"p = {test:.2f}; covered {100 * hit[new].mean():.0f}%:",
+          *(f"{a}-{b} {100 * hit[(year &gt;= a) &amp; (year &lt;= b)].mean():.0f}"
+            for a, b in ((2008, 2009), (2010, 2019), (2021, 2022))))</code></pre></div><p class="fl"><a href="companion/chapter_28/listing_28_1.py" download>listing_28_1.py</a></p><details open><summary class="fl">Recorded output</summary><pre class="out" tabindex="0"> 1 months: no change 0.46, lags 0.42, p = 0.01; covered 79%: 2008-2009 58 2010-2019 89 2021-2022 67
+ 3 months: no change 1.02, lags 1.01, p = 0.88; covered 76%: 2008-2009 29 2010-2019 92 2021-2022 42
+12 months: no change 2.18, lags 1.91, p = 0.30; covered 74%: 2008-2009 21 2010-2019 83 2021-2022 12</pre></details></div><div class="listing"><p class="strip" id="listing-28-2"><b>Listing 28.2</b> R: Rolling lasso with <code>glmnet</code></p><div class="cb"><pre tabindex="0"><code>library(glmnet)
+p &lt;- read.csv("cpi_items.csv", row.names = 1)
+pen &lt;- read.csv("penalties.csv")                  # chosen every January
+known &lt;- !is.na(p$SA0); n &lt;- nrow(p); month &lt;- rownames(p)
+fill &lt;- function(x) exp(approx(seq_along(x), log(x), seq_along(x))$y)
+p &lt;- sapply(p, fill)
+r &lt;- 100 * (p[-(1:12), ] / p[1:(n - 12), ] - 1)   # twelve-month changes
+r &lt;- rbind(matrix(NA, 12, ncol(r)), r)
+back &lt;- function(m, k)
+  rbind(matrix(NA, k, ncol(m)), m[1:(n - k), , drop = FALSE])
+Y &lt;- r[, "SA0", drop = FALSE]
+lags &lt;- do.call(cbind, lapply(c(0, 1, 2, 3, 6, 11), function(k)
+  if (k == 0) Y else back(Y, k)))
+x &lt;- cbind(lags, r[, colnames(r) != "SA0"], r - back(r, 3))
+first &lt;- which(complete.cases(x))[1]
+scale0 &lt;- function(A, B) {                 # by the training sample only
+  m &lt;- colMeans(A); s &lt;- sqrt(colMeans(sweep(A, 2, m)^2)); s[s == 0] &lt;- 1
+  sweep(sweep(B, 2, m), 2, s, "/")
+}
+for (h in c(1, 3, 12)) {
+  q &lt;- pen[pen$horizon == h, ]; e &lt;- NULL
+  for (t in which(month &gt;= "1998-01" &amp; known &amp; seq_len(n) &lt;= n - h)) {
+    if (!known[t + h] || month[t + h] &lt; "2003-01") next
+    s &lt;- first:(t - h); s &lt;- s[known[s] &amp; known[s + h]]
+    y &lt;- Y[s + h] - Y[s]
+    l &lt;- tail(q$lasso[q$origin &lt;= month[t]], 1)
+    A &lt;- scale0(x[s, ], x[s, ]); b &lt;- scale0(x[s, ], x[t, , drop = FALSE])
+    f &lt;- glmnet(A, y, standardize = FALSE, lambda = l * 2^(6:0),
+                thresh = 1e-9)
+    e &lt;- c(e, Y[t + h] - Y[t] - predict(f, b, s = l)[1])
+  }
+  cat(sprintf("%2d months: lasso error %.2f from %d forecasts\n",
+              h, sqrt(mean(e^2)), length(e)))
+}</code></pre></div><p class="fl"><a href="companion/chapter_28/listing_28_2.R" download>listing_28_2.R</a></p><details open><summary class="fl">Recorded output</summary><pre class="out" tabindex="0"> 1 months: lasso error 0.44 from 282 forecasts
+ 3 months: lasso error 0.97 from 282 forecasts
+12 months: lasso error 2.22 from 283 forecasts</pre></details></div></section><section><h2 id="figures">Figures</h2><figure id="figure-28-1"><figcaption class="strip"><b>Figure 28.1</b> A year ahead</figcaption><img src="assets/figures/fig_28_1.webp" loading="lazy" width="1800" height="790" alt="Left: observed twelve-month inflation, 2003 to 2026, with the forecast made a year before and its 80 per cent interval; the interval misses 2008 to 2009 and 2021 to 2022. Right: errors at 1, 3 and 12 months; a leak makes ridge look much better."/><p class="note"><i>Note.</i> Left: regression on six lags with an interval from the size of all earlier errors. Right: root mean squared error; the version with a leak is trained on pairs whose outcome is published after the forecast is made. Data: U.S. Bureau of Labor Statistics (2026); our calculations.</p></figure><figure id="figure-28-2"><figcaption class="strip"><b>Figure 28.2</b> Average coverage hides the periods</figcaption><img src="assets/figures/fig_28_2.webp" loading="lazy" width="1800" height="762" alt="Coverage of 80 per cent intervals by period: dots for one and twelve months ahead. Overall 79 and 74 per cent; twelve months ahead 21 per cent in 2008 to 2009 and 12 per cent in 2021 to 2022."/><p class="note"><i>Note.</i> Regression on six lags. The dotted line marks the nominal 80 per cent. Data as in Table 28.3; our calculations.</p></figure></section><section class="t"><h2 id="work">Data and practical work</h2><div class="panel" id="data-28"><h3 class="pt">Appendix 28A | Data sources</h3><p><b>Prices.</b> Index for all urban consumers, U.S. city average, not seasonally adjusted, published by the U.S. Bureau of Labor Statistics and free of copyright. We read the copy in the Python package <code>cpi</code>, version 2.1.0 (MIT licence). The 202 series are those without a gap other than October 2025.</p><p><b>Penalties.</b> The file <code>penalties.csv</code> holds the values chosen every January.</p><p><b>Seeds.</b> 1 for the forests. Nothing else is random.</p></div><div class="panel" id="practical-28"><h3 class="pt">Reproducibility and practical work</h3><ol><li><b>Break the rule.</b> Change one line of Listing 28.1 so that it uses pairs with <span class="m"><i>s</i> &lt; <i>t</i></span>, and report the three errors.</li><li><b>Your country.</b> Build the same table for the price index of your country. Note which values have been revised.</li><li><b>A forecast on record.</b> Publish a forecast with an interval for the coming month, and score it when the figure appears.</li></ol></div></section><section><h2 id="files">Files of this chapter</h2><div class="tw"><table><thead><tr><th scope="col">File</th><th scope="col" class="r">Size</th></tr></thead><tbody><tr><td><a href="companion/chapter_28/coverage.csv">coverage.csv</a></td><td class="r">1 kB</td></tr><tr><td><a href="companion/chapter_28/cpi_items.csv">cpi_items.csv</a></td><td class="r">653 kB</td></tr><tr><td><a href="companion/chapter_28/errors.csv">errors.csv</a></td><td class="r">1 kB</td></tr><tr><td><a href="companion/chapter_28/figures/fig_28_1.pdf">figures/fig_28_1.pdf</a></td><td class="r">20 kB</td></tr><tr><td><a href="companion/chapter_28/figures/fig_28_2.pdf">figures/fig_28_2.pdf</a></td><td class="r">8 kB</td></tr><tr><td><a href="companion/chapter_28/forecasts.csv">forecasts.csv</a></td><td class="r">165 kB</td></tr><tr><td><a href="companion/chapter_28/item_names.csv">item_names.csv</a></td><td class="r">6 kB</td></tr><tr><td><a href="companion/chapter_28/listing_28_1.py">listing_28_1.py</a></td><td class="r">2 kB</td></tr><tr><td><a href="companion/chapter_28/listing_28_1_output.txt">listing_28_1_output.txt</a></td><td class="r">1 kB</td></tr><tr><td><a href="companion/chapter_28/listing_28_2.R">listing_28_2.R</a></td><td class="r">2 kB</td></tr><tr><td><a href="companion/chapter_28/listing_28_2_output.txt">listing_28_2_output.txt</a></td><td class="r">1 kB</td></tr><tr><td><a href="companion/chapter_28/penalties.csv">penalties.csv</a></td><td class="r">3 kB</td></tr></tbody></table></div></section><nav class="pn" aria-label="Chapters"><a href="ch27.html">Chapter 27</a><a href="ch29.html">Chapter 29</a></nav></div></main>
+<footer><div class="w"><p>Statistical Learning for Data Science: Theory, Inference, Prediction, and Computational Applications. Felix Larry Essilfie, PhD. First edition, MetricScholar Press.</p><p>Companion version 1.0.0. The original companion materials are free to download and use for personal study, teaching and research. All other rights are reserved. Third-party data, software and fonts keep their own terms.</p><p><a href="mailto:books@metricscholar.com">books@metricscholar.com</a></p></div></footer><script src="assets/copy.js"></script></body></html>

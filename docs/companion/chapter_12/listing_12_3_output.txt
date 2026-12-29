@@ -1,0 +1,7 @@
+          estimate  lower upper     p
+m_food       0.118  0.064 0.171 0.000
+m_nonfood    0.061  0.003 0.118 0.038
+s_farm       0.090  0.035 0.144 0.001
+treated      0.009 -0.038 0.056 0.705
+intervals that exclude zero: 20 of 240
+after adjustment for 240 tests: 1 

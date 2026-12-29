@@ -1,0 +1,2 @@
+r = 0.4  irrepresentable value 0.8  exact selection: 0.746 0.788 0.764 
+r = 0.6  irrepresentable value 1.2  exact selection: 0.104 0.082 0.092 

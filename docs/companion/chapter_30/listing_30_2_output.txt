@@ -1,0 +1,9 @@
+last week               loss 26.07, covered 82%, cost 149.9, least at 0.7 
+like days               loss 18.32, covered 77%, cost  85.9, least at 0.8 
+regression              loss 17.64, covered 85%, cost  90.3, least at 0.7 
+boosting                loss 16.91, covered 80%, cost  76.8, least at 0.8 
+boosting, weather known loss 14.02, covered 82%, cost  72.7, least at 0.8 
+                        saving 2.5% 97.5%
+like days to boosting      9.1  5.6  12.4
+regression to like days    4.4 -0.2   9.4
+knowing the weather        4.2  1.5   6.9

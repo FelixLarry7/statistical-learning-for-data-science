@@ -1,0 +1,4 @@
+largest gap, coefficients: 4.6e-11 
+            [,1]     [,2]
+scale_R 56.00196 45.49485
+numpy   56.01271 45.50359

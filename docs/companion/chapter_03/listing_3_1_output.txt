@@ -1,0 +1,7 @@
+2604 ['food', 'other'] smallest 0.89171 condition 1.2
+   per $100: [ 0.3  -0.12] [0.06 0.17]
+2604 ['food', 'other', 'total'] smallest 0.03005 condition 48.9
+   per $100: [ 1.18  0.73 -0.87] [1.23 1.22 1.23]
+2602 ['food', 'other', 'total'] smallest 9e-05 condition 16183.2
+   per $100: [-531.93 -532.38  532.24] [406.86 406.86 406.86]
+change in fitted values: median 0.0006  third largest 0.022  largest 0.7213

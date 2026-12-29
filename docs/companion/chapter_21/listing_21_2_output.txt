@@ -1,0 +1,7 @@
+           least_squares huber   mm
+Estimate            6.79  4.82 4.35
+Std. Error          1.69  1.27 1.25
+           least_squares huber   mm
+Estimate           15.99  4.91 4.37
+Std. Error          9.86  1.28 1.26
+weight below one: 146 households, mean spending 77 against 46 

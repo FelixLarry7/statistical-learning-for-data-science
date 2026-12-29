@@ -1,0 +1,3 @@
+n=  400  coefficients 0.914, bound 10.35   prediction 0.8279, bound 28.272
+n= 1600  coefficients 0.458, bound 2.38   prediction 0.2098, bound 3.253
+n= 6400  coefficients 0.229, bound 0.88   prediction 0.0525, bound 0.602

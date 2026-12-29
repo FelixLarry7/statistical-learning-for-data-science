@@ -1,0 +1,3 @@
+steps 4  log-likelihood -1758.349
+estimate [-0.0026 -0.2819]  model [0.0398 0.0428]
+robust   [0.0398 0.0425]  village [0.0594 0.0528]

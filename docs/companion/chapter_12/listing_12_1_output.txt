@@ -1,0 +1,3 @@
+m_food     chosen 0.94  p < 0.05 0.88  twice the median 0.004
+s_farm     chosen 0.73  p < 0.05 0.49  twice the median 0.103
+m_nonfood  chosen 0.56  p < 0.05 0.06  twice the median 1.000

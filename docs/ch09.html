@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Chapter 9: Trees, Forests and Boosting | Statistical Learning for Data Science</title><meta name="description" content="Listings, output, figures and data of Chapter 9, Trees, Forests and Boosting."><link rel="icon" href="assets/metricscholar-icon.svg" type="image/svg+xml"><link rel="stylesheet" href="assets/site.css"></head>
+<body><a class="skip" href="#main">Skip to the content</a><header class="m"><div class="w"><a href="index.html" aria-label="MetricScholar, companion home"><img src="assets/metricscholar-logo.svg" alt="MetricScholar" width="1320" height="638"></a><nav class="n" aria-label="Main"><a href="index.html">Chapters</a><a href="lab.html">Experiment</a><a href="data.html">Data</a><a href="downloads.html">Downloads</a><a href="cite.html">Cite</a><a href="corrections.html">Corrections</a></nav></div></header>
+<main id="main"><div class="w"><p class="crumb"><a href="index.html">Chapters</a></p><p class="crumb">Chapter 9</p><h1>Trees, Forests and Boosting</h1><blockquote class="epi"><p>“Averaging many trees reduces variance only to the extent that the trees disagree.”</p><p class="by">Felix Larry Essilfie, PhD</p></blockquote><div class="t"><div class="panel"><h2 class="pt">Learning objectives</h2><p>After studying this chapter, you should be able to:</p><ol><li><b>Derive</b> the variance of an average of correlated predictions (Section 9.2).</li><li><b>State</b> what a published consistency result assumes about the forest (Section 9.3).</li><li><b>Derive</b> the boosting update for squared and logistic loss (Section 9.4).</li><li><b>Separate</b> tuning data from evaluation data (Section 9.5).</li></ol></div></div><section><h2 id="listings">Listings</h2><div class="listing"><p class="strip" id="listing-9-1"><b>Listing 9.1</b> Python: Correlation and variance in a forest</p><div class="cb"><pre tabindex="0"><code>import numpy as np
+from sklearn.tree import DecisionTreeRegressor
+
+rng = np.random.default_rng(910)
+def mean_y(x):
+    return 5 * np.sin(np.pi * x[:, 0] * x[:, 1]) + 2 * x[:, 2] + x[:, 3]
+
+new = rng.random((200, 8))                   # fixed new cases
+def two_trees(m):                            # one sample, two trees
+    x = rng.random((300, 8))
+    y = mean_y(x) + rng.normal(size=300)
+    fits = []
+    for _ in range(2):
+        i = rng.integers(0, 300, 300)        # bootstrap
+        tree = DecisionTreeRegressor(max_features=m, min_samples_leaf=3,
+                                     random_state=int(rng.integers(1e9)))
+        fits.append(tree.fit(x[i], y[i]).predict(new))
+    return fits
+
+for m in (1, 2, 4, 8):
+    a = np.array([two_trees(m) for _ in range(300)])   # sample, tree, case
+    d = a - a.mean(axis=0)
+    var = (d**2).mean()
+    cov = (d[:, 0] * d[:, 1]).mean()
+    bias2 = ((a.mean(axis=(0, 1)) - mean_y(new)) ** 2).mean()
+    print(f"m={m}  tree variance {var:.2f}  correlation {cov / var:.3f}  "
+          f"bias2 {bias2:.2f}  error with 500 trees "
+          f"{bias2 + cov + (var - cov) / 500:.2f}")</code></pre></div><p class="fl"><a href="companion/chapter_09/listing_9_1.py" download>listing_9_1.py</a></p><details open><summary class="fl">Recorded output</summary><pre class="out" tabindex="0">m=1  tree variance 2.44  correlation 0.029  bias2 1.08  error with 500 trees 1.16
+m=2  tree variance 2.15  correlation 0.044  bias2 0.60  error with 500 trees 0.70
+m=4  tree variance 1.76  correlation 0.072  bias2 0.36  error with 500 trees 0.49
+m=8  tree variance 1.54  correlation 0.129  bias2 0.27  error with 500 trees 0.47</pre></details></div><div class="listing"><p class="strip" id="listing-9-2"><b>Listing 9.2</b> R: <code>ranger</code> on the same folds</p><div class="cb"><pre tabindex="0"><code>library(ranger)
+d &lt;- read.csv("ghana_folds.csv")
+x &lt;- setdiff(names(d), c("village", "fold", "hungry"))
+score &lt;- function(m, trees) {
+  p &lt;- numeric(nrow(d))
+  for (k in 1:5) {                                # folds of whole villages
+    held &lt;- d$fold == k
+    fit &lt;- ranger(x = d[!held, x], y = d$hungry[!held], mtry = m,
+                  num.trees = trees, min.bucket = 5, seed = k)
+    p[held] &lt;- predict(fit, d[held, x])$predictions
+  }
+  mean((d$hungry - p)^2)
+}
+for (m in c(1, 2, 4, 8)) {
+  cat("m", m, " one tree", round(score(m, 1), 4),
+      " 500 trees", round(score(m, 500), 4), "\n")
+}
+all &lt;- ranger(x = d[, x], y = d$hungry, mtry = 2, num.trees = 500,
+              min.bucket = 5, seed = 9)
+cat("out-of-bag error, m = 2:", round(all$prediction.error, 4), "\n")</code></pre></div><p class="fl"><a href="companion/chapter_09/listing_9_2.R" download>listing_9_2.R</a></p><details open><summary class="fl">Recorded output</summary><pre class="out" tabindex="0">m 1  one tree 0.2799  500 trees 0.2335 
+m 2  one tree 0.3244  500 trees 0.2319 
+m 4  one tree 0.3508  500 trees 0.2349 
+m 8  one tree 0.3644  500 trees 0.2373 
+out-of-bag error, m = 2: 0.2294</pre></details></div></section><section><h2 id="figures">Figures</h2><figure id="figure-9-1"><figcaption class="strip"><b>Figure 9.1</b> What hiding predictors does to a forest</figcaption><img src="assets/figures/fig_9_1.webp" loading="lazy" width="1800" height="637" alt="A forest as the number of candidate predictors changes: line plot, candidates at each split across, squared error up, squared bias, forest variance and their sum. The sum is lowest at 4 candidates, 0.42."/><p class="note"><i>Note.</i> Simulated samples of 300 cases with eight predictors, of which five matter, and noise variance 1. Left: error of an average of 200 trees, apart from the noise. Right: formula (9.2) with the variance and covariance measured for <span class="m"><i>p</i><sub>0</sub> = 2</span> and <span class="m"><i>p</i><sub>0</sub> = 8</span>. Dotted lines mark the part that more trees cannot remove.</p></figure><figure id="figure-9-2"><figcaption class="strip"><b>Figure 9.2</b> Boosting must be stopped</figcaption><img src="assets/figures/fig_9_2.webp" loading="lazy" width="1800" height="651" alt="Boosting on hunger in held-out villages: line plot, number of trees on a log scale across, squared error up, learning rates 1, 0.1 and 0.02, with training error for rate 0.1. Lowest errors are 0.242, 0.237 and 0.237."/><p class="note"><i>Note.</i> Trees with two levels, fitted to the logistic loss for 2,569 Ghana households. Error on held-out villages, five folds. The dashed horizontal line is the error of predicting the same share for everyone, 0.251. Data: Banerjee et al. (2015b).</p></figure></section><section class="t"><h2 id="work">Data and practical work</h2><div class="panel" id="data-9"><h3 class="pt">Appendix 9A | Data sources</h3><p><b>Ghana Graduation survey.</b> The 2,569 households and eight variables of Table 4.4, with five folds of whole villages (seed 904). Source and licence are given in Appendix 4A.</p><p><b>Simulated data.</b> Figure 9.1 uses the mean <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" alttext="ten thirds the sine of open paren pi x sub 1 x sub 2 close paren plus 7.5 times open paren x sub 3 minus 0.5 close paren squared plus 2 x sub 4 plus x sub 5"><mrow><mfrac><mn>10</mn><mn>3</mn></mfrac><mo>sin</mo><mrow><mo stretchy="false">(</mo><mi>π</mi><msub><mi>x</mi><mn>1</mn></msub><msub><mi>x</mi><mn>2</mn></msub><mo stretchy="false">)</mo></mrow><mo>+</mo><mn>7.5</mn><msup><mrow><mo stretchy="false">(</mo><msub><mi>x</mi><mn>3</mn></msub><mo>−</mo><mn>0.5</mn><mo stretchy="false">)</mo></mrow><mn>2</mn></msup><mo>+</mo><mn>2</mn><msub><mi>x</mi><mn>4</mn></msub><mo>+</mo><msub><mi>x</mi><mn>5</mn></msub></mrow></math> and seeds 902 and 903. Other seeds: 901 for the first split, 905 for quantile forests, 906 for tuning on noise, 910 for Listing 9.1.</p></div><div class="panel" id="practical-9"><h3 class="pt">Reproducibility and practical work</h3><ol><li><b>Correlation.</b> Run Listing 9.1 with 100 and with 1,000 cases. Report how the best value of <span class="m"><i>p</i><sub>0</sub></span> changes.</li><li><b>Stability of a story.</b> Grow a tree on data of your own. Repeat on 200 bootstrap samples, by group, and tabulate the first two splits.</li><li><b>Honest tuning.</b> Tune one method over at least 30 settings. Report the best cross-validated error and the nested error, side by side.</li></ol></div></section><section><h2 id="files">Files of this chapter</h2><div class="tw"><table><thead><tr><th scope="col">File</th><th scope="col" class="r">Size</th></tr></thead><tbody><tr><td><a href="companion/chapter_09/figures/fig_9_1.pdf">figures/fig_9_1.pdf</a></td><td class="r">8 kB</td></tr><tr><td><a href="companion/chapter_09/figures/fig_9_2.pdf">figures/fig_9_2.pdf</a></td><td class="r">10 kB</td></tr><tr><td><a href="companion/chapter_09/ghana_folds.csv">ghana_folds.csv</a></td><td class="r">134 kB</td></tr><tr><td><a href="companion/chapter_09/ghana_rules.csv">ghana_rules.csv</a></td><td class="r">129 kB</td></tr><tr><td><a href="companion/chapter_09/listing_9_1.py">listing_9_1.py</a></td><td class="r">1 kB</td></tr><tr><td><a href="companion/chapter_09/listing_9_1_output.txt">listing_9_1_output.txt</a></td><td class="r">1 kB</td></tr><tr><td><a href="companion/chapter_09/listing_9_2.R">listing_9_2.R</a></td><td class="r">1 kB</td></tr><tr><td><a href="companion/chapter_09/listing_9_2_output.txt">listing_9_2_output.txt</a></td><td class="r">1 kB</td></tr><tr><td><a href="companion/chapter_09/results/boost.npz">results/boost.npz</a></td><td class="r">50 kB</td></tr><tr><td><a href="companion/chapter_09/results/mtry.csv">results/mtry.csv</a></td><td class="r">1 kB</td></tr><tr><td><a href="companion/chapter_09/results/quantile_forest.npy">results/quantile_forest.npy</a></td><td class="r">2 kB</td></tr><tr><td><a href="companion/chapter_09/results/table_9_2.csv">results/table_9_2.csv</a></td><td class="r">1 kB</td></tr></tbody></table></div></section><nav class="pn" aria-label="Chapters"><a href="ch08.html">Chapter 8</a><a href="ch10.html">Chapter 10</a></nav></div></main>
+<footer><div class="w"><p>Statistical Learning for Data Science: Theory, Inference, Prediction, and Computational Applications. Felix Larry Essilfie, PhD. First edition, MetricScholar Press.</p><p>Companion version 1.0.0. The original companion materials are free to download and use for personal study, teaching and research. All other rights are reserved. Third-party data, software and fonts keep their own terms.</p><p><a href="mailto:books@metricscholar.com">books@metricscholar.com</a></p></div></footer><script src="assets/copy.js"></script></body></html>

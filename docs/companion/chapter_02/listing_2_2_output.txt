@@ -1,0 +1,6 @@
+            Estimate Std. Error
+(Intercept)  -0.0026     0.0398
+x            -0.2819     0.0428
+log-likelihood -1758.349 
+  2.5 %  97.5 % 
+-0.3663 -0.1985 

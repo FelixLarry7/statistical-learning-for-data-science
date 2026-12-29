@@ -1,0 +1,455 @@
+{
+ "10.1111/ectj.12097": {
+  "ok": true,
+  "title": "Double/debiased machine learning for treatment and structural parameters",
+  "subtitle": "",
+  "authors": "Chernozhukov; Chetverikov; Demirer et al.",
+  "year": 2018,
+  "journal": "The Econometrics Journal",
+  "cited_by": 3417,
+  "retracted": false,
+  "retraction_marks": [],
+  "lifted_marks": [],
+  "other_notices": [],
+  "registry": "crossref",
+  "author_names": [
+   "Victor Chernozhukov",
+   "Denis Chetverikov",
+   "Mert Demirer",
+   "Esther Duflo",
+   "Christian Hansen",
+   "Whitney Newey",
+   "James Robins"
+  ],
+  "volume": "21",
+  "issue": "1",
+  "page": "C1-C68"
+ },
+ "10.2307/1912705": {
+  "ok": true,
+  "title": "Root-N-Consistent Semiparametric Regression",
+  "subtitle": "",
+  "authors": "Robinson",
+  "year": 1988,
+  "journal": "Econometrica",
+  "cited_by": 1780,
+  "retracted": false,
+  "retraction_marks": [],
+  "lifted_marks": [],
+  "other_notices": [],
+  "registry": "crossref",
+  "author_names": [
+   "P. M. Robinson"
+  ],
+  "volume": "56",
+  "issue": "4",
+  "page": "931"
+ },
+ "10.1080/01621459.1994.10476818": {
+  "ok": true,
+  "title": "Estimation of Regression Coefficients When Some Regressors are not Always Observed",
+  "subtitle": "",
+  "authors": "Robins; Rotnitzky; Zhao",
+  "year": 1994,
+  "journal": "Journal of the American Statistical Association",
+  "cited_by": 2231,
+  "retracted": false,
+  "retraction_marks": [],
+  "lifted_marks": [],
+  "other_notices": [],
+  "registry": "crossref",
+  "author_names": [
+   "James M. Robins",
+   "Andrea Rotnitzky",
+   "Lue Ping Zhao"
+  ],
+  "volume": "89",
+  "issue": "427",
+  "page": "846-866"
+ },
+ "10.2307/2998560": {
+  "ok": true,
+  "title": "On the Role of the Propensity Score in Efficient Semiparametric Estimation of Average Treatment Effects",
+  "subtitle": "",
+  "authors": "Hahn",
+  "year": 1998,
+  "journal": "Econometrica",
+  "cited_by": 646,
+  "retracted": false,
+  "retraction_marks": [],
+  "lifted_marks": [],
+  "other_notices": [],
+  "registry": "crossref",
+  "author_names": [
+   "Jinyong Hahn"
+  ],
+  "volume": "66",
+  "issue": "2",
+  "page": "315"
+ },
+ "10.1093/biomet/70.1.41": {
+  "ok": true,
+  "title": "The central role of the propensity score in observational studies for causal effects",
+  "subtitle": "",
+  "authors": "ROSENBAUM; RUBIN",
+  "year": 1983,
+  "journal": "Biometrika",
+  "cited_by": 26994,
+  "retracted": false,
+  "retraction_marks": [],
+  "lifted_marks": [],
+  "other_notices": [],
+  "registry": "crossref",
+  "author_names": [
+   "PAUL R. ROSENBAUM",
+   "DONALD B. RUBIN"
+  ],
+  "volume": "70",
+  "issue": "1",
+  "page": "41-55"
+ },
+ "10.18637/jss.v108.i03": {
+  "ok": true,
+  "title": "<b>DoubleML</b>: An Object-Oriented Implementation of Double Machine Learning in <i>R</i>",
+  "subtitle": "",
+  "authors": "Bach; Kurz; Chernozhukov et al.",
+  "year": 2024,
+  "journal": "Journal of Statistical Software",
+  "cited_by": 57,
+  "retracted": false,
+  "retraction_marks": [],
+  "lifted_marks": [],
+  "other_notices": [],
+  "registry": "crossref",
+  "author_names": [
+   "Philipp Bach",
+   "Malte S. Kurz",
+   "Victor Chernozhukov",
+   "Martin Spindler",
+   "Sven Klaassen"
+  ],
+  "volume": "108",
+  "issue": "3",
+  "page": null
+ },
+ "10.1111/rssb.12348": {
+  "ok": true,
+  "title": "Making Sense of Sensitivity: Extending Omitted Variable Bias",
+  "subtitle": "",
+  "authors": "Cinelli; Hazlett",
+  "year": 2019,
+  "journal": "Journal of the Royal Statistical Society Series B: Statistical Methodology",
+  "cited_by": 1205,
+  "retracted": false,
+  "retraction_marks": [],
+  "lifted_marks": [],
+  "other_notices": [],
+  "registry": "crossref",
+  "author_names": [
+   "Carlos Cinelli",
+   "Chad Hazlett"
+  ],
+  "volume": "82",
+  "issue": "1",
+  "page": "39-67",
+  "issue_year": 2020
+ },
+ "10.3386/w30302": {
+  "ok": true,
+  "title": "Long Story Short: Omitted Variable Bias in Causal Machine Learning",
+  "subtitle": "",
+  "authors": "Chernozhukov; Cinelli; Newey et al.",
+  "year": 2022,
+  "journal": "",
+  "cited_by": 26,
+  "retracted": false,
+  "retraction_marks": [],
+  "lifted_marks": [],
+  "other_notices": [],
+  "registry": "crossref",
+  "author_names": [
+   "Victor Chernozhukov",
+   "Carlos Cinelli",
+   "Whitney Newey",
+   "Amit Sharma",
+   "Vasilis Syrgkanis"
+  ],
+  "volume": null,
+  "issue": null,
+  "page": null
+ },
+ "10.1126/science.1260799": {
+  "ok": true,
+  "title": "A multifaceted program causes lasting progress for the very poor: Evidence from six countries",
+  "subtitle": "",
+  "authors": "Banerjee; Duflo; Goldberg et al.",
+  "year": 2015,
+  "journal": "Science",
+  "cited_by": 706,
+  "retracted": false,
+  "retraction_marks": [],
+  "lifted_marks": [],
+  "other_notices": [],
+  "registry": "crossref",
+  "author_names": [
+   "Abhijit Banerjee",
+   "Esther Duflo",
+   "Nathanael Goldberg",
+   "Dean Karlan",
+   "Robert Osei",
+   "William Parient\u00e9",
+   "Jeremy Shapiro",
+   "Bram Thuysbaert",
+   "Christopher Udry"
+  ],
+  "volume": "348",
+  "issue": "6236",
+  "page": "1260799"
+ },
+ "10.7910/DVN/NHIXNT": {
+  "ok": true,
+  "registry": "non-crossref",
+  "retracted": null
+ },
+ "10.1016/j.jdeveco.2021.102781": {
+  "ok": true,
+  "title": "Unpacking a multi-faceted program to build sustainable income for the very poor",
+  "subtitle": "",
+  "authors": "Banerjee; Karlan; Osei et al.",
+  "year": 2022,
+  "journal": "Journal of Development Economics",
+  "cited_by": 35,
+  "retracted": false,
+  "retraction_marks": [],
+  "lifted_marks": [],
+  "other_notices": [
+   {
+    "type": "erratum",
+    "doi": "10.1016/j.jdeveco.2024.103397",
+    "source": "publisher"
+   }
+  ],
+  "registry": "crossref",
+  "author_names": [
+   "Abhijit Banerjee",
+   "Dean Karlan",
+   "Robert Osei",
+   "Hannah Trachtman",
+   "Christopher Udry"
+  ],
+  "volume": "155",
+  "issue": null,
+  "page": "102781"
+ },
+ "10.1093/biomet/asn055": {
+  "ok": true,
+  "title": "Dealing with limited overlap in estimation of average treatment effects",
+  "subtitle": "",
+  "authors": "Crump; Hotz; Imbens et al.",
+  "year": 2009,
+  "journal": "Biometrika",
+  "cited_by": 872,
+  "retracted": false,
+  "retraction_marks": [],
+  "lifted_marks": [],
+  "other_notices": [],
+  "registry": "crossref",
+  "author_names": [
+   "R. K. Crump",
+   "V. J. Hotz",
+   "G. W. Imbens",
+   "O. A. Mitnik"
+  ],
+  "volume": "96",
+  "issue": "1",
+  "page": "187-199"
+ },
+ "10.1080/07350015.2021.1895815": {
+  "ok": true,
+  "title": "Multiway Cluster Robust Double/Debiased Machine Learning",
+  "subtitle": "",
+  "authors": "Chiang; Kato; Ma et al.",
+  "year": 2021,
+  "journal": "Journal of Business &amp; Economic Statistics",
+  "cited_by": 72,
+  "retracted": false,
+  "retraction_marks": [],
+  "lifted_marks": [],
+  "other_notices": [
+   {
+    "type": "correction",
+    "doi": "10.1080/07350015.2021.1970572",
+    "source": "publisher"
+   }
+  ],
+  "registry": "crossref",
+  "author_names": [
+   "Harold D. Chiang",
+   "Kengo Kato",
+   "Yukun Ma",
+   "Yuya Sasaki"
+  ],
+  "volume": "40",
+  "issue": "3",
+  "page": "1046-1056",
+  "issue_year": 2022
+ },
+ "10.3368/jhr.50.2.317": {
+  "ok": true,
+  "title": "A Practitioner\u2019s Guide to Cluster-Robust Inference",
+  "subtitle": "",
+  "authors": "Colin Cameron; Miller",
+  "year": 2015,
+  "journal": "Journal of Human Resources",
+  "cited_by": 5315,
+  "retracted": false,
+  "retraction_marks": [],
+  "lifted_marks": [],
+  "other_notices": [],
+  "registry": "crossref",
+  "author_names": [
+   "A. Colin Cameron",
+   "Douglas L. Miller"
+  ],
+  "volume": "50",
+  "issue": "2",
+  "page": "317-372"
+ },
+ "10.1093/restud/rdt044": {
+  "ok": true,
+  "title": "Inference on Treatment Effects after Selection among High-Dimensional Controls",
+  "subtitle": "",
+  "authors": "Belloni; Chernozhukov; Hansen",
+  "year": 2013,
+  "journal": "The Review of Economic Studies",
+  "cited_by": 1314,
+  "retracted": false,
+  "retraction_marks": [],
+  "lifted_marks": [],
+  "other_notices": [],
+  "registry": "crossref",
+  "author_names": [
+   "A. Belloni",
+   "V. Chernozhukov",
+   "C. Hansen"
+  ],
+  "volume": "81",
+  "issue": "2",
+  "page": "608-650",
+  "issue_year": 2014
+ },
+ "10.2307/2951752": {
+  "ok": true,
+  "title": "The Asymptotic Variance of Semiparametric Estimators",
+  "subtitle": "",
+  "authors": "Newey",
+  "year": 1994,
+  "journal": "Econometrica",
+  "cited_by": 471,
+  "retracted": false,
+  "retraction_marks": [],
+  "lifted_marks": [],
+  "other_notices": [],
+  "registry": "crossref",
+  "author_names": [
+   "Whitney K. Newey"
+  ],
+  "volume": "62",
+  "issue": "6",
+  "page": "1349"
+ },
+ "10.1111/1468-0262.00442": {
+  "ok": true,
+  "title": "Efficient Estimation of Average Treatment Effects Using the Estimated Propensity Score",
+  "subtitle": "",
+  "authors": "Hirano; Imbens; Ridder",
+  "year": 2003,
+  "journal": "Econometrica",
+  "cited_by": 1796,
+  "retracted": false,
+  "retraction_marks": [],
+  "lifted_marks": [],
+  "other_notices": [],
+  "registry": "crossref",
+  "author_names": [
+   "Keisuke Hirano",
+   "Guido W. Imbens",
+   "Geert Ridder"
+  ],
+  "volume": "71",
+  "issue": "4",
+  "page": "1161-1189"
+ },
+ "10.48550/arXiv.2112.13398": {
+  "ok": true,
+  "registry": "non-crossref",
+  "retracted": null
+ },
+ "10.48550/arXiv.2504.08324": {
+  "ok": true,
+  "registry": "non-crossref",
+  "retracted": null
+ },
+ "10.1037/h0037350": {
+  "ok": true,
+  "title": "Estimating causal effects of treatments in randomized and nonrandomized studies.",
+  "subtitle": "",
+  "authors": "Rubin",
+  "year": 1974,
+  "journal": "Journal of Educational Psychology",
+  "cited_by": 6920,
+  "retracted": false,
+  "retraction_marks": [],
+  "lifted_marks": [],
+  "other_notices": [],
+  "registry": "crossref",
+  "author_names": [
+   "Donald B. Rubin"
+  ],
+  "volume": "66",
+  "issue": "5",
+  "page": "688-701"
+ },
+ "10.1162/REST.a.1705": {
+  "ok": true,
+  "title": "Long Story Short: Omitted Variable Bias in Causal Machine Learning",
+  "subtitle": "",
+  "authors": "Chernozhukov; Cinelli; Newey et al.",
+  "year": 2026,
+  "journal": "Review of Economics and Statistics",
+  "cited_by": 12,
+  "retracted": false,
+  "retraction_marks": [],
+  "lifted_marks": [],
+  "other_notices": [],
+  "registry": "crossref",
+  "author_names": [
+   "Victor Chernozhukov",
+   "Carlos Cinelli",
+   "Whitney K. Newey",
+   "Amit Sharma",
+   "Vasilis Syrgkanis"
+  ],
+  "volume": null,
+  "issue": null,
+  "page": "1-45"
+ },
+ "10.1080/07350015.2021.1970572": {
+  "ok": true,
+  "title": "Correction",
+  "subtitle": "",
+  "authors": null,
+  "year": 2021,
+  "journal": "Journal of Business &amp; Economic Statistics",
+  "cited_by": 0,
+  "retracted": false,
+  "retraction_marks": [],
+  "lifted_marks": [],
+  "other_notices": [],
+  "registry": "crossref",
+  "author_names": [],
+  "volume": "39",
+  "issue": "4",
+  "page": "1080-1080"
+ }
+}

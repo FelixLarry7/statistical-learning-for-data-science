@@ -1,0 +1,14 @@
+mean.poor        se deff.poor 
+     7.59      0.17      2.81 
+            weighted    se unweighted    se
+(Intercept)   -1.183 0.072     -1.077 0.053
+head_school   -0.102 0.006     -0.109 0.004
+head_female    0.206 0.041      0.147 0.029
+children       0.464 0.025      0.455 0.016
+elderly       -0.574 0.041     -0.591 0.030
+crowding       0.196 0.025      0.228 0.020
+cars          -0.695 0.042     -0.659 0.030
+broadband     -0.809 0.052     -0.778 0.038
+owner         -0.736 0.042     -0.647 0.031
+forecast observed 
+    10.1     14.5 

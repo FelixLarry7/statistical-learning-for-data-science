@@ -1,0 +1,5 @@
+degree  1  bias2 0.196  variance 0.013  new case 0.459
+degree  3  bias2 0.004  variance 0.025  new case 0.279
+degree  5  bias2 0.000  variance 0.038  new case 0.288
+degree  9  bias2 0.000  variance 0.066  new case 0.316
+degree 15  bias2 0.000  variance 0.178  new case 0.428

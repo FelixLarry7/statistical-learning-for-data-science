@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Chapter 15: Calibration and Predictive Distributions | Statistical Learning for Data Science</title><meta name="description" content="Listings, output, figures and data of Chapter 15, Calibration and Predictive Distributions."><link rel="icon" href="assets/metricscholar-icon.svg" type="image/svg+xml"><link rel="stylesheet" href="assets/site.css"></head>
+<body><a class="skip" href="#main">Skip to the content</a><header class="m"><div class="w"><a href="index.html" aria-label="MetricScholar, companion home"><img src="assets/metricscholar-logo.svg" alt="MetricScholar" width="1320" height="638"></a><nav class="n" aria-label="Main"><a href="index.html">Chapters</a><a href="lab.html">Experiment</a><a href="data.html">Data</a><a href="downloads.html">Downloads</a><a href="cite.html">Cite</a><a href="corrections.html">Corrections</a></nav></div></header>
+<main id="main"><div class="w"><p class="crumb"><a href="index.html">Chapters</a></p><p class="crumb">Chapter 15</p><h1>Calibration and Predictive Distributions</h1><blockquote class="epi"><p>“Two models can rank borrowers identically and disagree about every borrower’s probability of default.”</p><p class="by">Felix Larry Essilfie, PhD</p></blockquote><div class="t"><div class="panel"><h2 class="pt">Learning objectives</h2><p>After studying this chapter, you should be able to:</p><ol><li><b>Prove</b> that the logarithmic and Brier scores are proper (Section 15.1).</li><li><b>Construct</b> a reliability curve with intervals (Section 15.2).</li><li><b>Show</b> that recalibration can leave discrimination unchanged (Sections 15.2 and 15.3).</li><li><b>Distinguish</b> a prediction interval from a confidence interval (Section 15.5).</li></ol></div></div><section><h2 id="listings">Listings</h2><div class="listing"><p class="strip" id="listing-15-1"><b>Listing 15.1</b> Python: Scores and reliability</p><div class="cb"><pre tabindex="0"><code>import numpy as np
+import pandas as pd
+from sklearn.isotonic import IsotonicRegression
+
+d = pd.read_csv("hunger_forecasts.csv")          # households in new villages
+y = d["hungry"].to_numpy()
+
+def brier(q):
+    return ((y - q) ** 2).mean()
+
+def logarithmic(q):
+    return -np.log(np.where(y == 1, q, 1 - q)).mean()
+
+def area(q):
+    rank = pd.Series(q).rank().to_numpy()
+    n1, n0 = y.sum(), (1 - y).sum()
+    return (rank[y == 1].sum() - n1 * (n1 + 1) / 2) / (n1 * n0)
+
+for name in ("logistic", "boosted"):
+    q = d[name].to_numpy()
+    fitted = IsotonicRegression().fit(q, y).predict(q)
+    spread = brier(np.full(len(y), y.mean()))
+    print(f"\n{name}: Brier {brier(q):.4f}  log {logarithmic(q):.4f}"
+          f"  area {area(q):.3f}\n  miscalibration "
+          f"{brier(q) - brier(fitted):.4f}  discrimination "
+          f"{spread - brier(fitted):.4f}  uncertainty {spread:.4f}")
+    for g in np.array_split(np.argsort(q, kind="stable"), 10):
+        share = y[g].mean()
+        sums = pd.Series(y[g] - share).groupby(d.village.to_numpy()[g]).sum()
+        J = len(sums)                            # villages in this group
+        se = np.sqrt(J / (J - 1) * (sums**2).sum()) / len(g)
+        print(f"  forecast {q[g].mean():.2f}  hungry {share:.2f}"
+              f"  plus or minus {1.96 * se:.2f}")</code></pre></div><p class="fl"><a href="companion/chapter_15/listing_15_1.py" download>listing_15_1.py</a></p><details open><summary class="fl">Recorded output</summary><pre class="out" tabindex="0">
+logistic: Brier 0.2413  log 0.6759  area 0.608
+  miscalibration 0.0035  discrimination 0.0121  uncertainty 0.2500
+  forecast 0.29  hungry 0.35  plus or minus 0.08
+  forecast 0.38  hungry 0.39  plus or minus 0.10
+  forecast 0.42  hungry 0.37  plus or minus 0.08
+  forecast 0.45  hungry 0.51  plus or minus 0.10
+  forecast 0.48  hungry 0.43  plus or minus 0.09
+  forecast 0.50  hungry 0.52  plus or minus 0.11
+  forecast 0.53  hungry 0.52  plus or minus 0.10
+  forecast 0.57  hungry 0.61  plus or minus 0.09
+  forecast 0.60  hungry 0.61  plus or minus 0.10
+  forecast 0.68  hungry 0.63  plus or minus 0.09
+
+boosted: Brier 0.3156  log 1.0218  area 0.604
+  miscalibration 0.0789  discrimination 0.0132  uncertainty 0.2500
+  forecast 0.01  hungry 0.26  plus or minus 0.07
+  forecast 0.05  hungry 0.44  plus or minus 0.10
+  forecast 0.14  hungry 0.48  plus or minus 0.09
+  forecast 0.27  hungry 0.48  plus or minus 0.08
+  forecast 0.42  hungry 0.50  plus or minus 0.10
+  forecast 0.58  hungry 0.52  plus or minus 0.10
+  forecast 0.73  hungry 0.52  plus or minus 0.09
+  forecast 0.85  hungry 0.53  plus or minus 0.10
+  forecast 0.93  hungry 0.55  plus or minus 0.09
+  forecast 0.98  hungry 0.68  plus or minus 0.08</pre></details></div><div class="listing"><p class="strip" id="listing-15-2"><b>Listing 15.2</b> R: Recalibration</p><div class="cb"><pre tabindex="0"><code>d &lt;- read.csv("hunger_forecasts.csv")
+d$x &lt;- qlogis(d$boosted)
+one &lt;- function(seed) {
+  set.seed(seed)
+  v &lt;- sample(unique(d$village))
+  a &lt;- d[d$village %in% v[1:40], ]           # villages for recalibration
+  b &lt;- d[d$village %in% v[41:77], ]          # villages for the test
+  shift &lt;- glm(hungry ~ offset(x), binomial, a)
+  logistic &lt;- glm(hungry ~ x, binomial, a)
+  o &lt;- order(a$boosted)
+  iso &lt;- as.stepfun(isoreg(a$boosted[o], a$hungry[o]))
+  q &lt;- list(raw = b$boosted,
+            shift = predict(shift, b, type = "response"),
+            logistic = predict(logistic, b, type = "response"),
+            isotonic = pmin(pmax(iso(b$boosted), 0), 1),
+            constant = rep(mean(a$hungry), nrow(b)))
+  c(sapply(q, function(p) mean((b$hungry - p)^2)),
+    slope = coef(logistic)[[2]])
+}
+print(round(rowMeans(sapply(1:200, one)), 4))</code></pre></div><p class="fl"><a href="companion/chapter_15/listing_15_2.R" download>listing_15_2.R</a></p><details open><summary class="fl">Recorded output</summary><pre class="out" tabindex="0">     raw    shift logistic isotonic constant    slope 
+  0.3162   0.3173   0.2426   0.2447   0.2512   0.1523</pre></details></div></section><section><h2 id="figures">Figures</h2><figure id="figure-15-1"><figcaption class="strip"><b>Figure 15.1</b> What each score rewards and punishes</figcaption><img src="assets/figures/fig_15_1.webp" loading="lazy" width="1800" height="679" alt="Scores against the reported probability: left, expected excess for a true probability of 0.3 under three scores; right, Brier and logarithmic score when the event happens. Brier and logarithmic scores are lowest at 0.3, absolute error at 0."/><p class="note"><i>Note.</i> Left: expected score minus its smallest value when the true probability is 0.3. Right: the cost of a report when the event happens.</p></figure><figure id="figure-15-2"><figcaption class="strip"><b>Figure 15.2</b> Reliability of three forecasts of hunger</figcaption><img src="assets/figures/fig_15_2.webp" loading="lazy" width="1800" height="707" alt="Reliability of three hunger forecasts in new villages: points with bars for ten equal groups, forecast across, share hungry up. The logistic forecasts follow the diagonal, the boosted ones run from 0.01 to 0.98 while hunger runs from 0.26 to 0.68, and two years later all shares lie below the forecasts."/><p class="note"><i>Note.</i> Ten equal groups in the new villages, with 95 per cent intervals clustered by village. Steps: isotonic regression. Diagonal: perfect calibration. Data: Banerjee et al. (2015b).</p></figure><figure id="figure-15-3"><figcaption class="strip"><b>Figure 15.3</b> Calibration error against sample size for three methods</figcaption><img src="assets/figures/fig_15_3.webp" loading="lazy" width="1800" height="720" alt="Calibration error left after recalibration: two log-log line panels, cases across, error up, for shift, logistic and isotonic methods. When the distortion is logistic the logistic method falls to 0.004 at 25,600 cases; when it is not, only the isotonic method keeps falling, to 0.014."/><p class="note"><i>Note.</i> Root mean squared difference between recalibrated and true probabilities; 300 samples of each size. Before recalibration the error was 0.159 (left) and 0.143 (right). Both scales are logarithmic.</p></figure><figure id="figure-15-4"><figcaption class="strip"><b>Figure 15.4</b> Probability integral transforms</figcaption><img src="assets/figures/fig_15_4.webp" loading="lazy" width="1800" height="582" alt="Probability integral transforms of four forecasts of consumption: bars for ten equal intervals. The training distribution and the log-normal regression are near 10 per cent throughout, the normal model has 1 per cent in the lowest interval, and the narrowed log-normal has 28 and 22 per cent at the ends."/><p class="note"><i>Note.</i> Share of the 1,205 households whose outcome fell in each tenth of its forecast distribution. Broken line: calibration. Data: Banerjee et al. (2015b).</p></figure></section><section class="t"><h2 id="work">Data and practical work</h2><div class="panel" id="data-15"><h3 class="pt">Appendix 15A | Data sources</h3><p><b>Graduation survey.</b> The 2,569 households, eight variables and division of villages of Section 7.3, with the same questions at the first follow-up (Appendix 1A).</p><p><b>Simulated data.</b> Seeds: 1501 for the forest and the boosted trees, 1502 for Table 15.3, 1503 for Figure 15.3 and Section 15.2.2, 1504 for Table 15.5, 1 to 200 for Listing 15.2.</p></div><div class="panel" id="practical-15"><h3 class="pt">Reproducibility and practical work</h3><ol><li><b>Your own curve.</b> Apply Listing 15.1 to a classifier that you use and add the value expected under calibration.</li><li><b>Early stopping.</b> Fit boosted trees with 30 rounds in place of 300 and repeat Table 15.2.</li><li><b>Shape matters.</b> Replace the logarithm by a square root in Table 15.4 and compare the transforms.</li></ol></div></section><section><h2 id="files">Files of this chapter</h2><div class="tw"><table><thead><tr><th scope="col">File</th><th scope="col" class="r">Size</th></tr></thead><tbody><tr><td><a href="companion/chapter_15/figures/fig_15_1.pdf">figures/fig_15_1.pdf</a></td><td class="r">8 kB</td></tr><tr><td><a href="companion/chapter_15/figures/fig_15_2.pdf">figures/fig_15_2.pdf</a></td><td class="r">11 kB</td></tr><tr><td><a href="companion/chapter_15/figures/fig_15_3.pdf">figures/fig_15_3.pdf</a></td><td class="r">10 kB</td></tr><tr><td><a href="companion/chapter_15/figures/fig_15_4.pdf">figures/fig_15_4.pdf</a></td><td class="r">6 kB</td></tr><tr><td><a href="companion/chapter_15/hunger_forecasts.csv">hunger_forecasts.csv</a></td><td class="r">28 kB</td></tr><tr><td><a href="companion/chapter_15/listing_15_1.py">listing_15_1.py</a></td><td class="r">1 kB</td></tr><tr><td><a href="companion/chapter_15/listing_15_1_output.txt">listing_15_1_output.txt</a></td><td class="r">1 kB</td></tr><tr><td><a href="companion/chapter_15/listing_15_2.R">listing_15_2.R</a></td><td class="r">1 kB</td></tr><tr><td><a href="companion/chapter_15/listing_15_2_output.txt">listing_15_2_output.txt</a></td><td class="r">1 kB</td></tr><tr><td><a href="companion/chapter_15/results/recalibration.csv">results/recalibration.csv</a></td><td class="r">2 kB</td></tr></tbody></table></div></section><nav class="pn" aria-label="Chapters"><a href="ch14.html">Chapter 14</a><a href="ch16.html">Chapter 16</a></nav></div></main>
+<footer><div class="w"><p>Statistical Learning for Data Science: Theory, Inference, Prediction, and Computational Applications. Felix Larry Essilfie, PhD. First edition, MetricScholar Press.</p><p>Companion version 1.0.0. The original companion materials are free to download and use for personal study, teaching and research. All other rights are reserved. Third-party data, software and fonts keep their own terms.</p><p><a href="mailto:books@metricscholar.com">books@metricscholar.com</a></p></div></footer><script src="assets/copy.js"></script></body></html>

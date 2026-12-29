@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Chapter 23: Poverty Prediction and Household Welfare | Statistical Learning for Data Science</title><meta name="description" content="Listings, output, figures and data of Chapter 23, Poverty Prediction and Household Welfare."><link rel="icon" href="assets/metricscholar-icon.svg" type="image/svg+xml"><link rel="stylesheet" href="assets/site.css"></head>
+<body><a class="skip" href="#main">Skip to the content</a><header class="m"><div class="w"><a href="index.html" aria-label="MetricScholar, companion home"><img src="assets/metricscholar-logo.svg" alt="MetricScholar" width="1320" height="638"></a><nav class="n" aria-label="Main"><a href="index.html">Chapters</a><a href="lab.html">Experiment</a><a href="data.html">Data</a><a href="downloads.html">Downloads</a><a href="cite.html">Cite</a><a href="corrections.html">Corrections</a></nav></div></header>
+<main id="main"><div class="w"><p class="crumb"><a href="index.html">Chapters</a></p><p class="crumb">Chapter 23</p><h1>Poverty Prediction and Household Welfare</h1><blockquote class="epi"><p>“A model that predicts poverty well may rank households by the traces of poverty, and a trace is no evidence of a cause.”</p><p class="by">Felix Larry Essilfie, PhD</p></blockquote><div class="t"><div class="panel"><h2 class="pt">Learning objectives</h2><p>After studying this chapter, you should be able to:</p><ol><li><b>Estimate</b> a survey-weighted poverty model (Section 23.2).</li><li><b>Measure</b> the loss from crossing a regional boundary (Section 23.4).</li><li><b>Report</b> targeting errors at a fixed budget (Section 23.5).</li></ol></div></div><section><h2 id="listings">Listings</h2><div class="listing"><p class="strip" id="listing-23-1"><b>Listing 23.1</b> Python: Weighted models under two designs</p><div class="cb"><pre tabindex="0"><code>import numpy as np
+import pandas as pd
+from sklearn.ensemble import HistGradientBoostingClassifier
+from sklearn.linear_model import LogisticRegression
+from sklearn.metrics import roc_auc_score
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
+
+h = pd.read_csv("chile_households.csv")          # one row per household
+X = h.drop(columns=["region", "stratum", "psu", "weight", "income",
+                    "poor"])
+y, w = h.poor.to_numpy(), (h.weight / h.weight.mean()).to_numpy()
+region = h.region.to_numpy()
+rng = np.random.default_rng(2301)                # five folds of clusters
+fold = rng.permutation(np.arange(h.psu.max()) % 5)[h.psu - 1]
+
+def logit(tr):
+    m = make_pipeline(StandardScaler(), LogisticRegression(C=np.inf))
+    return m.fit(X[tr], y[tr], logisticregression__sample_weight=w[tr])
+
+def boost(tr):
+    m = HistGradientBoostingClassifier(learning_rate=0.05, max_iter=250,
+        max_leaf_nodes=8, min_samples_leaf=100, l2_regularization=10,
+        random_state=1)
+    return m.fit(X[tr], y[tr], sample_weight=w[tr])
+
+for name, fit in (("logistic", logit), ("boosting", boost)):
+    for design, group in (("clusters", fold), ("regions", region)):
+        p = np.zeros(len(h))
+        for g in np.unique(group):          # forecast what was left out
+            test = group == g
+            p[test] = fit(~test).predict_proba(X[test])[:, 1]
+        level = [100 * np.average(p[region == r], weights=w[region == r])
+                 for r in (9, 12)]          # La Araucania, Magallanes
+        auc = roc_auc_score(y, p, sample_weight=w)
+        print(f"{name} {design:9s}{auc:.3f}{level[0]:6.1f}{level[1]:6.1f}")
+for r in (9, 12):
+    share = np.average(y[region == r], weights=w[region == r])
+    print(f"region {r}: {100 * share:.1f} per cent are poor")</code></pre></div><p class="fl"><a href="companion/chapter_23/listing_23_1.py" download>listing_23_1.py</a></p><details open><summary class="fl">Recorded output</summary><pre class="out" tabindex="0">logistic clusters 0.804  11.0   4.7
+logistic regions  0.786  10.1   4.7
+boosting clusters 0.817  10.8   4.5
+boosting regions  0.804   9.9   4.6
+region 9: 14.5 per cent are poor
+region 12: 1.9 per cent are poor</pre></details></div><div class="listing"><p class="strip" id="listing-23-2"><b>Listing 23.2</b> R: Design-based errors and the lasso</p><div class="cb"><pre tabindex="0"><code>library(survey)
+library(glmnet)
+h &lt;- read.csv("chile_households.csv")
+d &lt;- svydesign(ids = ~psu, strata = ~stratum, weights = ~weight, data = h)
+r &lt;- svymean(~poor, d, deff = "replace")
+print(round(c(mean = 100 * coef(r), se = 100 * SE(r), deff = deff(r)), 2))
+
+f &lt;- poor ~ head_school + head_female + children + elderly + crowding +
+  cars + broadband + owner
+s &lt;- svyglm(f, d, family = quasibinomial())      # errors follow the design
+g &lt;- glm(f, data = h, family = binomial())       # errors ignore it
+print(round(cbind(weighted = coef(s), se = SE(s), unweighted = coef(g),
+                  se = sqrt(diag(vcov(g)))), 3))
+
+x &lt;- as.matrix(h[, 7:27])                        # lasso without region 9
+i &lt;- h$region != 9
+m &lt;- cv.glmnet(x[i, ], h$poor[i], family = "binomial", nfolds = 5,
+               weights = h$weight[i] / mean(h$weight))
+p &lt;- predict(m, x[!i, ], type = "response", s = "lambda.min")
+w &lt;- h$weight[!i]
+print(round(100 * c(forecast = weighted.mean(p, w),
+                    observed = weighted.mean(h$poor[!i], w)), 1))</code></pre></div><p class="fl"><a href="companion/chapter_23/listing_23_2.R" download>listing_23_2.R</a></p><details open><summary class="fl">Recorded output</summary><pre class="out" tabindex="0">mean.poor        se deff.poor 
+     7.59      0.17      2.81 
+            weighted    se unweighted    se
+(Intercept)   -1.183 0.072     -1.077 0.053
+head_school   -0.102 0.006     -0.109 0.004
+head_female    0.206 0.041      0.147 0.029
+children       0.464 0.025      0.455 0.016
+elderly       -0.574 0.041     -0.591 0.030
+crowding       0.196 0.025      0.228 0.020
+cars          -0.695 0.042     -0.659 0.030
+broadband     -0.809 0.052     -0.778 0.038
+owner         -0.736 0.042     -0.647 0.031
+forecast observed 
+    10.1     14.5</pre></details></div></section><section><h2 id="figures">Figures</h2><figure id="figure-23-1"><figcaption class="strip"><b>Figure 23.1</b> Across a regional border the ranking survives and the level does not</figcaption><img src="assets/figures/fig_23_1.webp" loading="lazy" width="1800" height="845" alt="Level and ranking across regional borders: two scatter plots, 16 regions of Chile. Left: observed poverty against mean forecast; with the region left out the forecasts for Magallanes (1.9 observed) and Ñuble (15.2) are 4.6 and 8.6. Right: area under the curve within regions, in and out of training."/><p class="note"><i>Note.</i> One mark per region. Left: poor households in the survey and mean forecast. Filled circles: model with a term for each region, clusters left out. Open squares: model fitted without the region. Right: area under the curve within each region, with the region among the training data and without it. Weighted logistic regression. Data: Ministerio de Desarrollo Social (2018); our calculations.</p></figure><figure id="figure-23-2"><figcaption class="strip"><b>Figure 23.2</b> What a local survey buys, and what a budget buys</figcaption><img src="assets/figures/fig_23_2.webp" loading="lazy" width="1800" height="762" alt="Two line plots. Left: error of a region&#x27;s forecast poverty rate against households sampled there; the mean falls from 2.59 points with none to 0.85 with 800. Right: poor households missed against share served, for four ways of choosing."/><p class="note"><i>Note.</i> Left: absolute difference between forecast and observed poverty rate after the intercept is corrected with a sample from the region; averages of 100 samples of whole clusters. Right: households are ranked by the boosted forecast and served in that order. Data: Ministerio de Desarrollo Social (2018); our calculations.</p></figure></section><section class="t"><h2 id="work">Data and practical work</h2><div class="panel" id="data-23"><h3 class="pt">Appendix 23A | Data sources</h3><p><b>Survey.</b> Casen 2017 has 216,439 persons. We keep one row per household, with the head’s characteristics, and leave out 208 live-in domestic workers, who have no poverty status. A line of 158,145 pesos reproduces the official status of every household. Weights are the regional expansion factors. This is the release of 2018. The ministry’s file of 2026 has new weights and a new measure of poverty, and gives other rates. Licence CC BY 4.0.</p><p><b>Gaps.</b> Missing schooling of the head (393) is set to the median, bedrooms (183) to two, cars to none.</p><p><b>File and seeds.</b> The companion holds the file and the script that builds it. Seeds: 2301 for folds; 1, 7 and 11 for models, resamples and local samples.</p></div><div class="panel" id="practical-23"><h3 class="pt">Reproducibility and practical work</h3><ol><li><b>Another scale.</b> Replace the power 0.7 by 1 with 7.6 per cent still poor, and list the features that change most.</li><li><b>A shorter card.</b> Find the ten features that lose least. Report the poor reached at a budget of 10 per cent.</li><li><b>Your country.</b> Repeat Figure 23.1 with a survey from your own country and write one page for the agency that runs the programme.</li></ol></div></section><section><h2 id="files">Files of this chapter</h2><div class="tw"><table><thead><tr><th scope="col">File</th><th scope="col" class="r">Size</th></tr></thead><tbody><tr><td><a href="companion/chapter_23/build_file.py">build_file.py</a></td><td class="r">2 kB</td></tr><tr><td><a href="companion/chapter_23/chile_households.csv">chile_households.csv</a></td><td class="r">5.4 MB</td></tr><tr><td><a href="companion/chapter_23/figures/fig_23_1.pdf">figures/fig_23_1.pdf</a></td><td class="r">9 kB</td></tr><tr><td><a href="companion/chapter_23/figures/fig_23_2.pdf">figures/fig_23_2.pdf</a></td><td class="r">10 kB</td></tr><tr><td><a href="companion/chapter_23/lines.csv">lines.csv</a></td><td class="r">1 kB</td></tr><tr><td><a href="companion/chapter_23/listing_23_1.py">listing_23_1.py</a></td><td class="r">2 kB</td></tr><tr><td><a href="companion/chapter_23/listing_23_1_output.txt">listing_23_1_output.txt</a></td><td class="r">1 kB</td></tr><tr><td><a href="companion/chapter_23/listing_23_2.R">listing_23_2.R</a></td><td class="r">1 kB</td></tr><tr><td><a href="companion/chapter_23/listing_23_2_output.txt">listing_23_2_output.txt</a></td><td class="r">1 kB</td></tr><tr><td><a href="companion/chapter_23/more.json">more.json</a></td><td class="r">6 kB</td></tr><tr><td><a href="companion/chapter_23/readme.txt">readme.txt</a></td><td class="r">1 kB</td></tr><tr><td><a href="companion/chapter_23/regions.csv">regions.csv</a></td><td class="r">1 kB</td></tr><tr><td><a href="companion/chapter_23/served_by_region.csv">served_by_region.csv</a></td><td class="r">2 kB</td></tr><tr><td><a href="companion/chapter_23/table_models.json">table_models.json</a></td><td class="r">2 kB</td></tr></tbody></table></div></section><nav class="pn" aria-label="Chapters"><a href="ch22.html">Chapter 22</a><a href="ch24.html">Chapter 24</a></nav></div></main>
+<footer><div class="w"><p>Statistical Learning for Data Science: Theory, Inference, Prediction, and Computational Applications. Felix Larry Essilfie, PhD. First edition, MetricScholar Press.</p><p>Companion version 1.0.0. The original companion materials are free to download and use for personal study, teaching and research. All other rights are reserved. Third-party data, software and fonts keep their own terms.</p><p><a href="mailto:books@metricscholar.com">books@metricscholar.com</a></p></div></footer><script src="assets/copy.js"></script></body></html>

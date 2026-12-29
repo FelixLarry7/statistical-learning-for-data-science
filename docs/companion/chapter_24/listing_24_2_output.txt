@@ -1,0 +1,2 @@
+random  elastic net 0.48  forest 0.82 
+block  elastic net 0.29  forest 0.46 

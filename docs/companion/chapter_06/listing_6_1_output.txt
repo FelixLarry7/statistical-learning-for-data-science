@@ -1,0 +1,2 @@
+ridge    gap -0.001  own case 0.002  largest change 0.018
+nearest  gap 0.435  own case 0.420  largest change 1.000

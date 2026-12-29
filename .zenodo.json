@@ -1,0 +1,24 @@
+{
+  "title": "Statistical Learning for Data Science: Theory, Inference, Prediction, and Computational Applications. First-edition companion",
+  "upload_type": "software",
+  "version": "1.0.0",
+  "creators": [
+    {
+      "name": "Essilfie, Felix Larry"
+    }
+  ],
+  "description": "<p>Listings in Python and R with their recorded output, chapter data, the numbers behind figures and tables, and full proofs of seven theorems, for the first edition of the textbook.</p><p>The original companion materials are free to download and use for personal study, teaching and research. All other rights are reserved. Third-party data, software and fonts keep their own terms.</p><p>The text, code, figures and proofs were drafted with Claude, an AI system made by Anthropic, at the author’s direction. The drafter has rerun every listing. No independent person has verified the proofs or the computations.</p>",
+  "keywords": [
+    "statistical learning",
+    "data science",
+    "inference",
+    "conformal prediction",
+    "causal machine learning",
+    "reproducibility",
+    "Python",
+    "R"
+  ],
+  "language": "eng",
+  "access_right": "open",
+  "license": "other-closed"
+}

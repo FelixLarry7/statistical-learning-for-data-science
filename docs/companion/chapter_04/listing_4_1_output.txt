@@ -1,0 +1,6 @@
+degree  0  training 1.248  bias2 1.002  variance 0.006  new case 1.258
+degree  1  training 0.432  bias2 0.196  variance 0.012  new case 0.458
+degree  3  training 0.230  bias2 0.004  variance 0.025  new case 0.279
+degree  5  training 0.213  bias2 0.000  variance 0.037  new case 0.288
+degree  9  training 0.187  bias2 0.000  variance 0.066  new case 0.316
+degree 15  training 0.150  bias2 0.000  variance 0.176  new case 0.426

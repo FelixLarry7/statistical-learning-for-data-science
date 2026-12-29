@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Chapter 30: Business Demand and Decision-Oriented Learning | Statistical Learning for Data Science</title><meta name="description" content="Listings, output, figures and data of Chapter 30, Business Demand and Decision-Oriented Learning."><link rel="icon" href="assets/metricscholar-icon.svg" type="image/svg+xml"><link rel="stylesheet" href="assets/site.css"></head>
+<body><a class="skip" href="#main">Skip to the content</a><header class="m"><div class="w"><a href="index.html" aria-label="MetricScholar, companion home"><img src="assets/metricscholar-logo.svg" alt="MetricScholar" width="1320" height="638"></a><nav class="n" aria-label="Main"><a href="index.html">Chapters</a><a href="lab.html">Experiment</a><a href="data.html">Data</a><a href="downloads.html">Downloads</a><a href="cite.html">Cite</a><a href="corrections.html">Corrections</a></nav></div></header>
+<main id="main"><div class="w"><p class="crumb"><a href="index.html">Chapters</a></p><p class="crumb">Chapter 30</p><h1>Business Demand and Decision-Oriented Learning</h1><blockquote class="epi"><p>“A lower forecast error is worth money only when it changes an order that would otherwise have been wrong.”</p><p class="by">Felix Larry Essilfie, PhD</p></blockquote><div class="t"><div class="panel"><h2 class="pt">Learning objectives</h2><p>After studying this chapter, you should be able to:</p><ol><li><b>Evaluate</b> a predictive distribution by its quantiles (Section 30.3).</li><li><b>Derive</b> a capacity decision from unit costs (Section 30.4).</li><li><b>Test</b> whether a better forecast changes realised cost (Section 30.5).</li></ol></div></div><section><h2 id="listings">Listings</h2><div class="listing"><p class="strip" id="listing-30-1"><b>Listing 30.1</b> Python: Quantile forecasts and orders</p><div class="cb"><pre tabindex="0"><code>import numpy as np
+import pandas as pd
+from sklearn.ensemble import HistGradientBoostingRegressor as Boost
+
+d = pd.read_csv("demand.csv", parse_dates=["date"])
+d["ratio"] = d.trips / d.level           # level: mean of the last week
+month = d.date.dt.to_period("M")
+test = d.date &gt;= "2012-04-01"
+known = ["hour", "weekday", "workday", "holiday", "month", "like_days",
+         "lag_1", "lag_2", "lag_7", "trend", "yesterday", "temp_before",
+         "humidity_before", "wind_before", "weather_before"]
+weather = ["temp", "humidity", "wind", "weather"]  # of the day itself
+
+def boosting(q, x):
+    """Quantile q for every test month, from all months before it."""
+    out = pd.Series(np.nan, d.index)
+    for m in month[test].unique():
+        now, past = month == m, month &lt; m
+        fit = Boost(loss="quantile", quantile=q, max_iter=200,
+                    learning_rate=0.06, max_leaf_nodes=15,
+                    min_samples_leaf=40, random_state=1)
+        fit.fit(d.loc[past, x], d.ratio[past])
+        out[now] = fit.predict(d.loc[now, x])
+    return (out * d.level).clip(lower=0)[test]
+
+def like_days(q):
+    """Quantile q of the last 20 days of the same kind, hour by hour."""
+    g = d.groupby(["workday", "hour"]).ratio
+    r = g.transform(lambda s: s.shift(1).rolling(20).quantile(q))
+    return (r * d.level)[test]
+
+y, short, idle = d.trips[test], 4, 1              # unit costs
+best = short / (short + idle)                     # the critical quantile
+for name, f in (("like days", like_days),
+                ("boosting", lambda q: boosting(q, known)),
+                ("boosting, weather known",
+                 lambda q: boosting(q, known + weather))):
+    middle, order = f(0.5), f(best)
+    cost = [short * (y - a).clip(lower=0) + idle * (a - y).clip(lower=0)
+            for a in (middle, order)]
+    print(f"{name}: error {(y - middle).abs().mean():.1f},"
+          f" covered {100 * (y &lt;= order).mean():.0f}%,"
+          f" cost at the median {cost[0].mean():.0f},"
+          f" at the critical quantile {cost[1].mean():.0f}")</code></pre></div><p class="fl"><a href="companion/chapter_30/listing_30_1.py" download>listing_30_1.py</a></p><details open><summary class="fl">Recorded output</summary><pre class="out" tabindex="0">like days: error 50.2, covered 77%, cost at the median 112, at the critical quantile 86
+boosting: error 46.7, covered 80%, cost at the median 108, at the critical quantile 77
+boosting, weather known: error 39.9, covered 82%, cost at the median 91, at the critical quantile 73</pre></details></div><div class="listing"><p class="strip" id="listing-30-2"><b>Listing 30.2</b> R: Quantile loss and cost check</p><div class="cb"><pre tabindex="0"><code>f &lt;- read.csv("forecasts.csv")
+q &lt;- as.matrix(f[, grep("^q", names(f))])
+level &lt;- as.numeric(sub("q", "", colnames(q))) / 100
+loss &lt;- function(y, a, u) ifelse(y &gt;= a, u * (y - a), (1 - u) * (a - y))
+for (m in unique(f$method)) {
+  k &lt;- f$method == m; y &lt;- f$trips[k]
+  mean_loss &lt;- function(u) colMeans(loss(y, q[k, ], u))
+  pin &lt;- diag(sapply(level, mean_loss))
+  cost &lt;- 5 * mean_loss(0.8)                      # 4 short, 1 idle
+  cat(sprintf("%-23s loss %5.2f, covered %2.0f%%, cost %5.1f,", m, mean(pin),
+              100 * mean(y &lt;= q[k, "q80"]), cost[level == 0.8]),
+      "least at", level[which.min(cost)], "\n")
+}
+pay &lt;- function(m) with(f[f$method == m, ], 5 * loss(trips, q80, 0.8))
+date &lt;- as.Date(f$date[f$method == "boosting"])
+week &lt;- as.integer(date - min(date)) %/% 7        # whole weeks are drawn
+gap &lt;- function(a, b) {
+  s &lt;- tapply(pay(a) - pay(b), week, sum); n &lt;- tapply(week, week, length)
+  set.seed(3001)
+  draw &lt;- replicate(4000, { i &lt;- sample(length(s), replace = TRUE)
+    sum(s[i]) / sum(n[i]) })
+  round(c(saving = sum(s) / sum(n), quantile(draw, c(0.025, 0.975))), 1)
+}
+print(rbind("like days to boosting" = gap("like days", "boosting"),
+            "regression to like days" = gap("regression", "like days"),
+            "knowing the weather" =
+              gap("boosting", "boosting, weather known")))</code></pre></div><p class="fl"><a href="companion/chapter_30/listing_30_2.R" download>listing_30_2.R</a></p><details open><summary class="fl">Recorded output</summary><pre class="out" tabindex="0">last week               loss 26.07, covered 82%, cost 149.9, least at 0.7 
+like days               loss 18.32, covered 77%, cost  85.9, least at 0.8 
+regression              loss 17.64, covered 85%, cost  90.3, least at 0.7 
+boosting                loss 16.91, covered 80%, cost  76.8, least at 0.8 
+boosting, weather known loss 14.02, covered 82%, cost  72.7, least at 0.8 
+                        saving 2.5% 97.5%
+like days to boosting      9.1  5.6  12.4
+regression to like days    4.4 -0.2   9.4
+knowing the weather        4.2  1.5   6.9</pre></details></div></section><section><h2 id="figures">Figures</h2><figure id="figure-30-1"><figcaption class="strip"><b>Figure 30.1</b> Four days, and the calibration of all quantiles</figcaption><img src="assets/figures/fig_30_1.webp" loading="lazy" width="1800" height="776" alt="Left: hourly bicycle trips on four days with the 80 per cent quantile and the band from 10 to 90 per cent. Right: share of hours below each nominal quantile; boosting follows the diagonal, the regression lies above it at high quantiles."/><p class="note"><i>Note.</i> Left: boosted quantiles made the evening before; the band runs from the 10 to the 90 per cent quantile. Right: 6,600 hours. Data: Fanaee-T (2013); our calculations.</p></figure><figure id="figure-30-2"><figcaption class="strip"><b>Figure 30.2</b> The price of the wrong quantile, and of learning from sales</figcaption><img src="assets/figures/fig_30_2.webp" loading="lazy" width="1800" height="748" alt="Left: average cost of an hour by the quantile ordered, least at 0.8 for boosting and like days. Right: hours with demand met; an operator who learns from sales falls from 65 to 32 per cent between April and December."/><p class="note"><i>Note.</i> Left: 4 for each trip not served, 1 for each idle bicycle; the dotted line marks the critical quantile. Right: simulation in which recorded trips play the part of demand; the dotted line marks the target. Data: Fanaee-T (2013); our calculations.</p></figure></section><section class="t"><h2 id="work">Data and practical work</h2><div class="panel" id="data-30"><h3 class="pt">Appendix 30A | Data sources</h3><p><b>Trips.</b> Fanaee-T (2013), UCI Machine Learning Repository, licence CC BY 4.0, read from a public copy. Weather gaps are interpolated.</p><p><b>Level.</b> Mean hourly trips of the last seven days, known the evening before.</p><p><b>Simulation.</b> Like days at the 80 per cent quantile, from 1 April 2012; sales are the smaller of trips and capacity.</p><p><b>Seeds.</b> 1 for boosting, 3001 for the bootstrap of 40 weeks.</p></div><div class="panel" id="practical-30"><h3 class="pt">Reproducibility and practical work</h3><ol><li><b>Your costs.</b> Choose unit costs for a shop or clinic that you know, and run Listing 30.1 with them.</li><li><b>A rougher weather forecast.</b> Give the model the weather of the day with an error of your choice, and draw the saving against the size of the error.</li><li><b>Break the spiral.</b> Simulate the operator of Section 30.5 who adds one tenth to the order after every full hour.</li></ol></div></section><section><h2 id="files">Files of this chapter</h2><div class="tw"><table><thead><tr><th scope="col">File</th><th scope="col" class="r">Size</th></tr></thead><tbody><tr><td><a href="companion/chapter_30/README.txt">README.txt</a></td><td class="r">1 kB</td></tr><tr><td><a href="companion/chapter_30/demand.csv">demand.csv</a></td><td class="r">2.0 MB</td></tr><tr><td><a href="companion/chapter_30/figures/fig_30_1.pdf">figures/fig_30_1.pdf</a></td><td class="r">12 kB</td></tr><tr><td><a href="companion/chapter_30/figures/fig_30_2.pdf">figures/fig_30_2.pdf</a></td><td class="r">11 kB</td></tr><tr><td><a href="companion/chapter_30/forecasts.csv">forecasts.csv</a></td><td class="r">3.4 MB</td></tr><tr><td><a href="companion/chapter_30/listing_30_1.py">listing_30_1.py</a></td><td class="r">2 kB</td></tr><tr><td><a href="companion/chapter_30/listing_30_1_output.txt">listing_30_1_output.txt</a></td><td class="r">1 kB</td></tr><tr><td><a href="companion/chapter_30/listing_30_2.R">listing_30_2.R</a></td><td class="r">1 kB</td></tr><tr><td><a href="companion/chapter_30/listing_30_2_output.txt">listing_30_2_output.txt</a></td><td class="r">1 kB</td></tr><tr><td><a href="companion/chapter_30/loop_km.csv">loop_km.csv</a></td><td class="r">13 kB</td></tr><tr><td><a href="companion/chapter_30/loop_naive.csv">loop_naive.csv</a></td><td class="r">14 kB</td></tr><tr><td><a href="companion/chapter_30/loop_true.csv">loop_true.csv</a></td><td class="r">13 kB</td></tr><tr><td><a href="companion/chapter_30/methods.csv">methods.csv</a></td><td class="r">1 kB</td></tr></tbody></table></div></section><nav class="pn" aria-label="Chapters"><a href="ch29.html">Chapter 29</a></nav></div></main>
+<footer><div class="w"><p>Statistical Learning for Data Science: Theory, Inference, Prediction, and Computational Applications. Felix Larry Essilfie, PhD. First edition, MetricScholar Press.</p><p>Companion version 1.0.0. The original companion materials are free to download and use for personal study, teaching and research. All other rights are reserved. Third-party data, software and fonts keep their own terms.</p><p><a href="mailto:books@metricscholar.com">books@metricscholar.com</a></p></div></footer><script src="assets/copy.js"></script></body></html>

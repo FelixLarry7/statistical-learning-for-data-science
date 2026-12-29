@@ -1,0 +1,6 @@
+function random   R2 0.33  RMSE 1.95
+function states   R2 0.28  RMSE 2.02
+function forward  R2 0.31  RMSE 1.98
+boosting random   R2 0.80  RMSE 1.06
+boosting states   R2 0.43  RMSE 1.80
+boosting forward  R2 0.61  RMSE 1.49

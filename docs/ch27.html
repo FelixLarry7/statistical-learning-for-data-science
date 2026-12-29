@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Chapter 27: Credit Risk and Probability Calibration | Statistical Learning for Data Science</title><meta name="description" content="Listings, output, figures and data of Chapter 27, Credit Risk and Probability Calibration."><link rel="icon" href="assets/metricscholar-icon.svg" type="image/svg+xml"><link rel="stylesheet" href="assets/site.css"></head>
+<body><a class="skip" href="#main">Skip to the content</a><header class="m"><div class="w"><a href="index.html" aria-label="MetricScholar, companion home"><img src="assets/metricscholar-logo.svg" alt="MetricScholar" width="1320" height="638"></a><nav class="n" aria-label="Main"><a href="index.html">Chapters</a><a href="lab.html">Experiment</a><a href="data.html">Data</a><a href="downloads.html">Downloads</a><a href="cite.html">Cite</a><a href="corrections.html">Corrections</a></nav></div></header>
+<main id="main"><div class="w"><p class="crumb"><a href="index.html">Chapters</a></p><p class="crumb">Chapter 27</p><h1>Credit Risk and Probability Calibration</h1><blockquote class="epi"><p>“A high area under the curve says that defaulters tend to rank above payers; it does not say that a stated risk of 5 per cent means 5 per cent.”</p><p class="by">Felix Larry Essilfie, PhD</p></blockquote><div class="t"><div class="panel"><h2 class="pt">Learning objectives</h2><p>After studying this chapter, you should be able to:</p><ol><li><b>Show</b> that good ranking can hide poor probabilities (Section 27.3).</li><li><b>Recalibrate</b> a model and report the change with intervals (Section 27.3).</li><li><b>Derive</b> a lending threshold from stated costs (Section 27.5).</li></ol></div></div><section><h2 id="listings">Listings</h2><div class="listing"><p class="strip" id="listing-27-1"><b>Listing 27.1</b> Python: Five scores and their recalibration</p><div class="cb"><pre tabindex="0"><code>import numpy as np
+import pandas as pd
+import statsmodels.api as sm
+from sklearn.ensemble import HistGradientBoostingClassifier as Boost
+from sklearn.ensemble import RandomForestClassifier
+from sklearn.linear_model import LogisticRegression
+from sklearn.metrics import roc_auc_score
+from sklearn.naive_bayes import GaussianNB
+from sklearn.preprocessing import StandardScaler
+
+d = pd.read_csv("credit.csv")
+x = pd.DataFrame({"limit": np.log(d.limit)})
+for e in ("graduate", "school", "other"):
+    x[e] = 1.0 * (d.education == e)
+for i in range(1, 7):                              # 1 is September, 6 April
+    s = d[f"status{i}"]
+    x[f"late{i}"], x[f"any{i}"] = s.clip(lower=0), 1.0 * (s &gt; 0)
+    x[f"two{i}"], x[f"none{i}"], x[f"full{i}"] = s &gt;= 2, s == -2, s == -1
+    x[f"use{i}"] = (d[f"bill{i}"] / d.limit).clip(-0.2, 1.5)
+    x[f"paid{i}"] = np.log1p(d[f"paid{i}"])
+x["times"] = x[[f"any{i}" for i in range(1, 7)]].sum(axis=1)
+fit, cal, test = (d.part == k for k in ("fit", "calib", "test"))
+scale = StandardScaler().fit(x[fit])
+z = pd.DataFrame(scale.transform(x), columns=x.columns)
+z.assign(part=d.part, default=d.default).to_csv("features.csv", index=False)
+
+lasso = dict(C=0.23357, penalty="l1", solver="saga", max_iter=3000)
+models = {"lasso": LogisticRegression(**lasso),
+          "balanced lasso":
+              LogisticRegression(class_weight="balanced", **lasso),
+          "forest": RandomForestClassifier(500, random_state=1, n_jobs=2),
+          "naive Bayes": GaussianNB(),
+          "boosting":
+              Boost(max_iter=150, learning_rate=0.05, max_leaf_nodes=8,
+                    min_samples_leaf=50, random_state=1)}
+
+def logit(p):
+    p = np.clip(p, 1e-6, 1 - 1e-6)
+    return sm.add_constant(np.log(p / (1 - p)))
+
+def report(p, y):
+    value = np.where(p &lt; 1 / 6, np.where(y == 0, 1, -5), 0).mean()
+    return (f"mean {100 * p.mean():.1f}  Brier {np.mean((p - y) ** 2):.3f}"
+            f"  value {100 * value:.1f}")
+
+print("observed share of defaults", round(100 * d.default[test].mean(), 1))
+y = d.default
+for name, m in models.items():
+    data = z if name != "forest" else x
+    p = m.fit(data[fit], y[fit]).predict_proba(data)[:, 1]
+    recal = sm.Logit(y[cal], logit(p[cal])).fit(disp=0)
+    print(name, "| area", round(roc_auc_score(y[test], p[test]), 3))
+    print("   as fitted:   ", report(p[test], y[test]))
+    q = recal.predict(logit(p[test]))
+    print("   recalibrated:", report(q, y[test]))</code></pre></div><p class="fl"><a href="companion/chapter_27/listing_27_1.py" download>listing_27_1.py</a></p><details open><summary class="fl">Recorded output</summary><pre class="out" tabindex="0">observed share of defaults 22.1
+lasso | area 0.781
+   as fitted:    mean 22.0  Brier 0.134  value 22.3
+   recalibrated: mean 22.8  Brier 0.134  value 22.3
+balanced lasso | area 0.782
+   as fitted:    mean 43.4  Brier 0.181  value 1.7
+   recalibrated: mean 22.8  Brier 0.134  value 22.8
+forest | area 0.761
+   as fitted:    mean 23.1  Brier 0.139  value 19.1
+   recalibrated: mean 22.7  Brier 0.139  value 18.6
+naive Bayes | area 0.745
+   as fitted:    mean 24.6  Brier 0.218  value 15.9
+   recalibrated: mean 22.8  Brier 0.145  value 18.1
+boosting | area 0.788
+   as fitted:    mean 21.8  Brier 0.132  value 23.6
+   recalibrated: mean 22.7  Brier 0.132  value 23.8</pre></details></div><div class="listing"><p class="strip" id="listing-27-2"><b>Listing 27.2</b> R: <code>glmnet</code> check</p><div class="cb"><pre tabindex="0"><code>library(glmnet)
+d &lt;- read.csv("features.csv")                     # written by Listing 27.1
+x &lt;- as.matrix(d[, setdiff(names(d), c("part", "default"))])
+fit &lt;- d$part == "fit"; cal &lt;- d$part == "calib"; test &lt;- d$part == "test"
+y &lt;- d$default
+auc &lt;- function(p, y) {
+  r &lt;- rank(p)
+  n1 &lt;- sum(y)
+  (sum(r[y == 1]) - n1 * (n1 + 1) / 2) / (n1 * sum(y == 0))
+}
+value &lt;- function(p, y)
+  100 * mean(ifelse(p &lt; 1 / 6, ifelse(y == 0, 1, -5), 0))
+s &lt;- 1 / (15000 * 0.23357)                        # the same penalty
+balance &lt;- ifelse(y[fit] == 1, 0.5 / mean(y[fit]), 0.5 / mean(1 - y[fit]))
+for (w in list(rep(1, sum(fit)), balance)) {
+  m &lt;- glmnet(x[fit, ], y[fit], family = "binomial", weights = w,
+              standardize = FALSE, lambda = c(.01, .001, s), thresh = 1e-12)
+  p &lt;- predict(m, x, s = s, type = "response")[, 1]
+  l &lt;- qlogis(p)
+  r &lt;- glm(y[cal] ~ l[cal], family = binomial())
+  q &lt;- plogis(coef(r)[1] + coef(r)[2] * l)
+  slope &lt;- coef(glm(y[test] ~ l[test], family = binomial()))[2]
+  cat(sprintf("area %.3f  mean %.1f  slope %.2f  value %.1f and %.1f\n",
+              auc(p[test], y[test]), 100 * mean(p[test]), slope,
+              value(p[test], y[test]), value(q[test], y[test])))
+}</code></pre></div><p class="fl"><a href="companion/chapter_27/listing_27_2.R" download>listing_27_2.R</a></p><details open><summary class="fl">Recorded output</summary><pre class="out" tabindex="0">area 0.781  mean 22.0  slope 1.02  value 22.3 and 22.3
+area 0.782  mean 43.4  slope 0.98  value 1.7 and 22.8</pre></details></div></section><section><h2 id="figures">Figures</h2><figure id="figure-27-1"><figcaption class="strip"><b>Figure 27.1</b> Same ranking, different probabilities</figcaption><img src="assets/figures/fig_27_1.webp" loading="lazy" width="1800" height="817" alt="Calibration of four credit scores: line plots, stated against observed default, before and after logistic recalibration. As fitted, the balanced lasso states 43 per cent on average where 22 per cent default; afterwards all follow the diagonal."/><p class="note"><i>Note.</i> 7,500 test clients in ten equal groups, sorted by the stated probability. Right: intercept and slope on the logit scale were estimated from another 7,500 clients. Data: Yeh (2009); our calculations.</p></figure><figure id="figure-27-2"><figcaption class="strip"><b>Figure 27.2</b> Two reasons to care about probabilities</figcaption><img src="assets/figures/fig_27_2.webp" loading="lazy" width="1800" height="762" alt="Left: net value per 100 clients against the lending threshold for the lasso and the balanced lasso; the same height at different thresholds. Right: observed and stated share two months late, July to September; stated is too high in September."/><p class="note"><i>Note.</i> Left: a repaid loan brings 1 and a default costs 5; 7,500 test clients. Right: a boosted score for being two months late, fitted to July and carried forward; 95 per cent intervals for the observed share; area is that under the curve. Data: Yeh (2009); our calculations.</p></figure></section><section class="t"><h2 id="work">Data and practical work</h2><div class="panel" id="data-27"><h3 class="pt">Appendix 27A | Data sources</h3><p><b>Clients.</b> Yeh (2009), UCI Machine Learning Repository, licence CC BY 4.0. We used a public copy in which one code was missing and the labels of sex and marital status were interchanged, and restored them. The counts then agree with the original.</p><p><b>Codes.</b> Status <span class="m">−2</span>, <span class="m">−1</span> and 0 stand for no use, full payment and partial payment. Statuses are entered as indicators.</p><p><b>Seeds.</b> 2701 for the split, 2702 to 2704 for the bootstrap samples, 1 for the forest and boosting.</p></div><div class="panel" id="practical-27"><h3 class="pt">Reproducibility and practical work</h3><ol><li><b>Fewer clients.</b> Recalibrate with 100, 300 and 1,000 clients and plot the value at 1/6 with its spread.</li><li><b>Copies of defaulters.</b> Copy the defaults in the training data until the classes are equal and compare the result with the balanced lasso.</li><li><b>Drop education.</b> Refit the boosted score without education and fill in Table 27.3 again.</li></ol></div></section><section><h2 id="files">Files of this chapter</h2><div class="tw"><table><thead><tr><th scope="col">File</th><th scope="col" class="r">Size</th></tr></thead><tbody><tr><td><a href="companion/chapter_27/README.txt">README.txt</a></td><td class="r">1 kB</td></tr><tr><td><a href="companion/chapter_27/credit.csv">credit.csv</a></td><td class="r">3.4 MB</td></tr><tr><td><a href="companion/chapter_27/figures/fig_27_1.pdf">figures/fig_27_1.pdf</a></td><td class="r">12 kB</td></tr><tr><td><a href="companion/chapter_27/figures/fig_27_2.pdf">figures/fig_27_2.pdf</a></td><td class="r">10 kB</td></tr><tr><td><a href="companion/chapter_27/groups.csv">groups.csv</a></td><td class="r">1 kB</td></tr><tr><td><a href="companion/chapter_27/listing_27_1.py">listing_27_1.py</a></td><td class="r">2 kB</td></tr><tr><td><a href="companion/chapter_27/listing_27_1_output.txt">listing_27_1_output.txt</a></td><td class="r">1 kB</td></tr><tr><td><a href="companion/chapter_27/listing_27_2.R">listing_27_2.R</a></td><td class="r">1 kB</td></tr><tr><td><a href="companion/chapter_27/listing_27_2_output.txt">listing_27_2_output.txt</a></td><td class="r">1 kB</td></tr><tr><td><a href="companion/chapter_27/months.csv">months.csv</a></td><td class="r">1 kB</td></tr><tr><td><a href="companion/chapter_27/scores.csv">scores.csv</a></td><td class="r">1 kB</td></tr></tbody></table></div></section><nav class="pn" aria-label="Chapters"><a href="ch26.html">Chapter 26</a><a href="ch28.html">Chapter 28</a></nav></div></main>
+<footer><div class="w"><p>Statistical Learning for Data Science: Theory, Inference, Prediction, and Computational Applications. Felix Larry Essilfie, PhD. First edition, MetricScholar Press.</p><p>Companion version 1.0.0. The original companion materials are free to download and use for personal study, teaching and research. All other rights are reserved. Third-party data, software and fonts keep their own terms.</p><p><a href="mailto:books@metricscholar.com">books@metricscholar.com</a></p></div></footer><script src="assets/copy.js"></script></body></html>

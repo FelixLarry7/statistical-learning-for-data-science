@@ -1,0 +1,2 @@
+estimate,bias,spread,mean_se,coverage,replications
+read off one lasso,0.1657343620274837,0.05017854212808342,0.02897008935761634,2.0,2000

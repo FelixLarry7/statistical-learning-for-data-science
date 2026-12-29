@@ -1,0 +1,6 @@
+logistic clusters 0.804  11.0   4.7
+logistic regions  0.786  10.1   4.7
+boosting clusters 0.817  10.8   4.5
+boosting regions  0.804   9.9   4.6
+region 9: 14.5 per cent are poor
+region 12: 1.9 per cent are poor

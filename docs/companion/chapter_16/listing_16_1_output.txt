@@ -1,0 +1,7 @@
+n = 2420  q = 77.05  covered 0.903
+Ethiopia  covered 0.979   with its own q =   29.1 covered 0.874
+Ghana     covered 0.970   with its own q =   39.4 covered 0.905
+Honduras  covered 0.923   with its own q =   70.3 covered 0.896
+India     covered 0.991   with its own q =   32.9 covered 0.917
+Pakistan  covered 0.908   with its own q =   67.5 covered 0.884
+Peru      covered 0.724   with its own q =  115.5 covered 0.900

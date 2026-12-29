@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: "Cite the companion version used and the original sources of any data."
+type: software
+title: "Statistical Learning for Data Science: Theory, Inference, Prediction, and Computational Applications. First-edition companion"
+version: "1.0.0"
+authors:
+  - family-names: "Essilfie"
+    given-names: "Felix Larry"
+abstract: "Listings in Python and R with their recorded output, chapter data, the numbers behind figures and tables, and full proofs of seven theorems, for the first edition of the textbook."
+keywords:
+  - "statistical learning"
+  - "data science"
+  - "inference"
+  - "conformal prediction"
+  - "causal machine learning"
+  - "reproducibility"
+  - "Python"
+  - "R"

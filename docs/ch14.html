@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Chapter 14: Bayesian Statistical Learning | Statistical Learning for Data Science</title><meta name="description" content="Listings, output, figures and data of Chapter 14, Bayesian Statistical Learning."><link rel="icon" href="assets/metricscholar-icon.svg" type="image/svg+xml"><link rel="stylesheet" href="assets/site.css"></head>
+<body><a class="skip" href="#main">Skip to the content</a><header class="m"><div class="w"><a href="index.html" aria-label="MetricScholar, companion home"><img src="assets/metricscholar-logo.svg" alt="MetricScholar" width="1320" height="638"></a><nav class="n" aria-label="Main"><a href="index.html">Chapters</a><a href="lab.html">Experiment</a><a href="data.html">Data</a><a href="downloads.html">Downloads</a><a href="cite.html">Cite</a><a href="corrections.html">Corrections</a></nav></div></header>
+<main id="main"><div class="w"><p class="crumb"><a href="index.html">Chapters</a></p><p class="crumb">Chapter 14</p><h1>Bayesian Statistical Learning</h1><blockquote class="epi"><p>“A posterior mode is a single point, and reporting it alone discards the uncertainty that the prior and the data were combined to describe.”</p><p class="by">Felix Larry Essilfie, PhD</p></blockquote><div class="t"><div class="panel"><h2 class="pt">Learning objectives</h2><p>After studying this chapter, you should be able to:</p><ol><li><b>Derive</b> a posterior for a normal mean and a regression (Section 14.1).</li><li><b>Show</b> that ridge and lasso estimates are posterior modes (Section 14.2).</li><li><b>Diagnose</b> a chain that has not converged (Section 14.3).</li><li><b>Compare</b> credible and confidence intervals on the same data (Section 14.5).</li></ol></div></div><section><h2 id="listings">Listings</h2><div class="listing"><p class="strip" id="listing-14-1"><b>Listing 14.1</b> Python: Gibbs sampler for regression</p><div class="cb"><pre tabindex="0"><code>import numpy as np
+import pandas as pd
+
+d = pd.read_csv("village_features.csv")
+y = (d.log_consumption - d.log_consumption.mean()).to_numpy()
+X = d.iloc[:, 2:].to_numpy()                # 15 standardised features
+n, p, omega = *X.shape, 0.1                 # prior sd of a coefficient
+values, U = np.linalg.eigh(X.T @ X)
+c = U.T @ (X.T @ y)
+
+def chain(seed, draws=5000, warmup=500):
+    rng = np.random.default_rng(seed)
+    beta, kept = rng.normal(size=p), []     # start far from the answer
+    for t in range(draws + warmup):
+        rss = ((y - X @ beta) ** 2).sum()
+        s2 = rss / 2 / rng.gamma((n - 1) / 2)            # sigma^2 | beta
+        precision = values / s2 + 1 / omega**2
+        noise = rng.normal(size=p) / precision**0.5
+        beta = U @ (c / s2 / precision + noise)          # beta | sigma^2
+        kept.append(np.r_[beta, s2**0.5])
+    return np.array(kept[warmup:])
+
+z = np.stack([chain(s) for s in range(1, 5)])            # 4 chains
+within = z.var(axis=1, ddof=1).mean(axis=0)
+between = z.mean(axis=1).var(axis=0, ddof=1)
+rhat = np.sqrt(1 - 1 / z.shape[1] + between / within)
+z = z.reshape(-1, p + 1)
+low, high = np.quantile(z, [0.025, 0.975], axis=0)
+print("largest R-hat", rhat.max().round(3))
+for j, name in enumerate([*d.columns[2:], "sigma"]):
+    print(f"{name:10s} {z[:, j].mean():7.3f}  sd {z[:, j].std():.3f}"
+          f"  [{low[j]:6.3f}, {high[j]:6.3f}]")</code></pre></div><p class="fl"><a href="companion/chapter_14/listing_14_1.py" download>listing_14_1.py</a></p><details open><summary class="fl">Recorded output</summary><pre class="out" tabindex="0">largest R-hat 1.0
+farm        -0.061  sd 0.023  [-0.107, -0.015]
+business    -0.005  sd 0.024  [-0.052,  0.042]
+wage        -0.011  sd 0.024  [-0.059,  0.035]
+nonfood      0.049  sd 0.029  [-0.007,  0.107]
+food         0.113  sd 0.027  [ 0.060,  0.166]
+durable      0.002  sd 0.024  [-0.044,  0.050]
+loan         0.013  sd 0.024  [-0.034,  0.062]
+saving       0.016  sd 0.023  [-0.030,  0.062]
+tools       -0.006  sd 0.022  [-0.049,  0.037]
+goods        0.050  sd 0.028  [-0.006,  0.106]
+enough       0.055  sd 0.038  [-0.019,  0.130]
+adults_eat  -0.043  sd 0.036  [-0.114,  0.029]
+fed_daily    0.065  sd 0.026  [ 0.013,  0.116]
+child_eat   -0.062  sd 0.026  [-0.113, -0.011]
+treated      0.010  sd 0.021  [-0.031,  0.051]
+sigma        0.253  sd 0.015  [ 0.225,  0.285]</pre></details></div><div class="listing"><p class="strip" id="listing-14-2"><b>Listing 14.2</b> R: The same posterior without simulation</p><div class="cb"><pre tabindex="0"><code>d &lt;- read.csv("village_features.csv")
+y &lt;- d$log_consumption - mean(d$log_consumption)
+X &lt;- as.matrix(d[, -(1:2)]); n &lt;- nrow(X); p &lt;- ncol(X); omega &lt;- 0.1
+A &lt;- crossprod(X); b &lt;- crossprod(X, y)
+sigma &lt;- exp(seq(log(0.1), log(1), length.out = 2000))
+at &lt;- lapply(sigma, function(s) {             # beta given sigma is normal
+  P &lt;- A / s^2 + diag(p) / omega^2
+  V &lt;- solve(P); m &lt;- drop(V %*% b) / s^2
+  logw &lt;- -(n - 1) * log(s) - determinant(P)$modulus / 2 -
+    (sum(y^2) / s^2 - sum(b * m) / s^2) / 2   # log posterior of log sigma
+  list(m = m, v = diag(V), logw = logw)
+})
+w &lt;- sapply(at, `[[`, "logw"); w &lt;- exp(w - max(w)); w &lt;- w / sum(w)
+m &lt;- sapply(at, `[[`, "m"); v &lt;- sapply(at, `[[`, "v")
+mean &lt;- drop(m %*% w)
+sd &lt;- sqrt(drop((v + (m - mean)^2) %*% w))
+quantile_of &lt;- function(j, u) uniroot(function(x)
+  sum(w * pnorm(x, m[j, ], sqrt(v[j, ]))) - u, c(-1, 1), tol = 1e-8)$root
+limits &lt;- t(sapply(1:p, function(j)
+  c(low = quantile_of(j, 0.025), high = quantile_of(j, 0.975))))
+print(round(cbind(mean, sd, limits), 3))
+cat("sigma", round(sum(w * sigma), 3), "\n")</code></pre></div><p class="fl"><a href="companion/chapter_14/listing_14_2.R" download>listing_14_2.R</a></p><details open><summary class="fl">Recorded output</summary><pre class="out" tabindex="0">             mean    sd    low   high
+farm       -0.061 0.023 -0.107 -0.015
+business   -0.005 0.024 -0.052  0.041
+wage       -0.011 0.024 -0.058  0.035
+nonfood     0.049 0.029 -0.008  0.107
+food        0.113 0.027  0.059  0.167
+durable     0.002 0.024 -0.045  0.050
+loan        0.013 0.024 -0.034  0.061
+saving      0.016 0.023 -0.030  0.061
+tools      -0.006 0.022 -0.049  0.037
+goods       0.050 0.029 -0.006  0.106
+enough      0.055 0.038 -0.019  0.130
+adults_eat -0.043 0.036 -0.114  0.028
+fed_daily   0.065 0.026  0.014  0.116
+child_eat  -0.062 0.026 -0.113 -0.011
+treated     0.010 0.021 -0.032  0.051
+sigma 0.253</pre></details></div></section><section><h2 id="figures">Figures</h2><figure id="figure-14-1"><figcaption class="strip"><b>Figure 14.1</b> Three priors and what they do to one observation</figcaption><img src="assets/figures/fig_14_1.webp" loading="lazy" width="1800" height="707" alt="Two shrinkage priors: two line panels, prior density against coefficient and posterior mean against observation, for Laplace, horseshoe and normal priors. At an observation of 8 the horseshoe gives 7.74 and the Laplace prior 4.28."/><p class="note"><i>Note.</i> Left: prior densities, logarithmic scale. Right: estimates from one observation with standard error one. Laplace rate <span class="nb"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" alttext="r equals the square root of 2 log 1000 equals 3.72"><mrow><mi>r</mi><mo>=</mo><msqrt><mrow><mn>2</mn><mo>log</mo><mn>1000</mn></mrow></msqrt><mo>=</mo><mn>3.72</mn></mrow></math>;</span> horseshoe scale <span class="m"><i>g</i> = 0.03</span>; normal prior with variance 0.36.</p></figure><figure id="figure-14-2"><figcaption class="strip"><b>Figure 14.2</b> Four chains under three samplers</figcaption><img src="assets/figures/fig_14_2.webp" loading="lazy" width="1800" height="651" alt="Mixing of three samplers: traces of four chains, iteration across, coefficient of total spending up. Joint draws cover the posterior from the start; single-coefficient draws wander, and with a total and its parts the chains stay apart."/><p class="note"><i>Note.</i> Regression of log consumption on spending at the start of the programme, prior standard deviation 1 for each coefficient. Band: exact posterior mean plus and minus two standard deviations. The third panel has a wider vertical scale. Data: Banerjee et al. (2015b).</p></figure><figure id="figure-14-3"><figcaption class="strip"><b>Figure 14.3</b> Three models of household consumption face the survey</figcaption><img src="assets/figures/fig_14_3.webp" loading="lazy" width="1800" height="651" alt="Checks of three models for consumption: density of the survey and of one replicate, then replicated skewness and village spread as histograms. The survey has skewness 2.71 and village standard deviation 15.78; only the village model reaches both."/><p class="note"><i>Note.</i> Left: survey (bars) and one replicate from each of two models. Centre and right: a statistic in 4,000 replicated surveys, with its value in the survey (line). Normal, log-normal, and log-normal with a mean for each village; 2,602 households. Data: Banerjee et al. (2015b).</p></figure><figure id="figure-14-4"><figcaption class="strip"><b>Figure 14.4</b> Coverage depends on how unusual the village is</figcaption><img src="assets/figures/fig_14_4.webp" loading="lazy" width="1800" height="720" alt="Coverage of 95 per cent credible intervals: line plot with points for villages, distance of the village from the prior mean across, coverage up, for 5 and 30 households. The formula for 5 households falls from 99.6 at 0 to 76.9 at 2."/><p class="note"><i>Note.</i> Lines: <b>(14.7)</b> for 5 and 30 households, <span class="m"><i>σ</i><sup>2</sup>/<i>ω</i><sup>2</sup> = 5.6</span>. Points: 132 villages with at least ten surveyed households, 20,000 samples from each; the prior is estimated from the other villages. Dotted line: 95 per cent. Data: Banerjee et al. (2015b).</p></figure></section><section class="t"><h2 id="work">Data and practical work</h2><div class="panel" id="data-14"><h3 class="pt">Appendix 14A | Data sources</h3><p><b>Graduation survey.</b> Baseline consumption of 2,602 Ghanaian households with a positive value (Appendix 1A), of households in India (977) and Peru (2,082), and the village averages of Appendix 11A.</p><p><b>Simulated data.</b> Seeds: 1401 for Table 14.1, 1402 for Table 14.5, 1403 for Figure 14.4, 1404 for Table 14.3, 1405 for Table 14.4, 1406 for Figure 14.3, 1407 for the predictive intervals.</p></div><div class="panel" id="practical-14"><h3 class="pt">Reproducibility and practical work</h3><ol><li><b>A slow chain.</b> Change Listing 14.1 to draw one coefficient at a time and compare the effective draws.</li><li><b>A prior of your own.</b> Find a prior for a mean in your field from published studies and state its worth in observations.</li><li><b>A check that fails.</b> Fit a model to your data and find a statistic that it cannot reproduce.</li></ol></div></section><section><h2 id="files">Files of this chapter</h2><div class="tw"><table><thead><tr><th scope="col">File</th><th scope="col" class="r">Size</th></tr></thead><tbody><tr><td><a href="companion/chapter_14/figures/fig_14_1.pdf">figures/fig_14_1.pdf</a></td><td class="r">11 kB</td></tr><tr><td><a href="companion/chapter_14/figures/fig_14_2.pdf">figures/fig_14_2.pdf</a></td><td class="r">40 kB</td></tr><tr><td><a href="companion/chapter_14/figures/fig_14_3.pdf">figures/fig_14_3.pdf</a></td><td class="r">1.2 MB</td></tr><tr><td><a href="companion/chapter_14/figures/fig_14_4.pdf">figures/fig_14_4.pdf</a></td><td class="r">27 kB</td></tr><tr><td><a href="companion/chapter_14/listing_14_1.py">listing_14_1.py</a></td><td class="r">1 kB</td></tr><tr><td><a href="companion/chapter_14/listing_14_1_output.txt">listing_14_1_output.txt</a></td><td class="r">1 kB</td></tr><tr><td><a href="companion/chapter_14/listing_14_2.R">listing_14_2.R</a></td><td class="r">1 kB</td></tr><tr><td><a href="companion/chapter_14/listing_14_2_output.txt">listing_14_2_output.txt</a></td><td class="r">1 kB</td></tr><tr><td><a href="companion/chapter_14/village_features.csv">village_features.csv</a></td><td class="r">21 kB</td></tr><tr><td><a href="companion/chapter_14/village_spending.csv">village_spending.csv</a></td><td class="r">8 kB</td></tr></tbody></table></div></section><nav class="pn" aria-label="Chapters"><a href="ch13.html">Chapter 13</a><a href="ch15.html">Chapter 15</a></nav></div></main>
+<footer><div class="w"><p>Statistical Learning for Data Science: Theory, Inference, Prediction, and Computational Applications. Felix Larry Essilfie, PhD. First edition, MetricScholar Press.</p><p>Companion version 1.0.0. The original companion materials are free to download and use for personal study, teaching and research. All other rights are reserved. Third-party data, software and fonts keep their own terms.</p><p><a href="mailto:books@metricscholar.com">books@metricscholar.com</a></p></div></footer><script src="assets/copy.js"></script></body></html>

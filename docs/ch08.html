@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Chapter 8: Kernels, Margins and Low-Dimensional Structure | Statistical Learning for Data Science</title><meta name="description" content="Listings, output, figures and data of Chapter 8, Kernels, Margins and Low-Dimensional Structure."><link rel="icon" href="assets/metricscholar-icon.svg" type="image/svg+xml"><link rel="stylesheet" href="assets/site.css"></head>
+<body><a class="skip" href="#main">Skip to the content</a><header class="m"><div class="w"><a href="index.html" aria-label="MetricScholar, companion home"><img src="assets/metricscholar-logo.svg" alt="MetricScholar" width="1320" height="638"></a><nav class="n" aria-label="Main"><a href="index.html">Chapters</a><a href="lab.html">Experiment</a><a href="data.html">Data</a><a href="downloads.html">Downloads</a><a href="cite.html">Cite</a><a href="corrections.html">Corrections</a></nav></div></header>
+<main id="main"><div class="w"><p class="crumb"><a href="index.html">Chapters</a></p><p class="crumb">Chapter 8</p><h1>Kernels, Margins and Low-Dimensional Structure</h1><blockquote class="epi"><p>“A component or a cluster is found without looking at the outcome, so its relevance to the outcome has to be shown separately.”</p><p class="by">Felix Larry Essilfie, PhD</p></blockquote><div class="t"><div class="panel"><h2 class="pt">Learning objectives</h2><p>After studying this chapter, you should be able to:</p><ol><li><b>Prove</b> the representer theorem (Section 8.1).</li><li><b>Derive</b> the dual form of kernel ridge regression (Section 8.1).</li><li><b>Prove</b> that the leading eigenvector maximises variance (Section 8.3).</li><li><b>Show</b> by simulation why testing clusters on the same data fails (Section 8.4).</li></ol></div></div><section><h2 id="listings">Listings</h2><div class="listing"><p class="strip" id="listing-8-1"><b>Listing 8.1</b> Python: Kernel ridge in two forms</p><div class="cb"><pre tabindex="0"><code>import numpy as np
+import pandas as pd
+
+d = pd.read_csv("ghana_linear.csv").iloc[:1500]
+x = np.log2(d["consumption"] / 43).to_numpy()
+y = d["security"].to_numpy() - d["security"].mean()
+new = np.array([-1.5, 0.0, 1.5])
+n, lam = len(x), 0.01
+
+def features(u):                      # of the kernel (1 + u v)^2
+    return np.column_stack([np.ones(len(u)), 2**0.5 * u, u**2])
+
+F = features(x)                                  # 3 unknowns
+b = np.linalg.solve(F.T @ F + n * lam * np.eye(3), F.T @ y)
+print("features:", (features(new) @ b).round(6))
+
+K = (1 + np.outer(x, x)) ** 2                    # n unknowns
+a = np.linalg.solve(K + n * lam * np.eye(n), y)
+print("kernel  :", ((1 + np.outer(new, x)) ** 2 @ a).round(6))
+
+gauss = lambda u, v: np.exp(-(u[:, None] - v[None]) ** 2 / 2)
+G = gauss(x, x)                          # no finite feature list
+c = np.linalg.solve(G + n * lam * np.eye(n), y)
+print("Gaussian:", (gauss(new, x) @ c).round(6), " df",
+      np.trace(np.linalg.solve(G + n * lam * np.eye(n), G)).round(1))</code></pre></div><p class="fl"><a href="companion/chapter_08/listing_8_1.py" download>listing_8_1.py</a></p><details open><summary class="fl">Recorded output</summary><pre class="out" tabindex="0">features: [-0.228912  0.01757   0.119181]
+kernel  : [-0.228912  0.01757   0.119181]
+Gaussian: [-0.276295  0.047908  0.092671]  df 4.8</pre></details></div><div class="listing"><p class="strip" id="listing-8-2"><b>Listing 8.2</b> R: Bootstrap of a component</p><div class="cb"><pre tabindex="0"><code>d &lt;- read.csv("ghana_rules.csv")
+Z &lt;- d[, c("food", "other", "durable", "farm",
+           "business", "wage", "loans", "savings")]
+full &lt;- prcomp(Z, scale. = TRUE)
+cat("share of variance", round(full$sdev^2 / 8, 3)[1:3], "\n")
+set.seed(810)
+rows &lt;- split(seq_len(nrow(d)), d$village)
+match &lt;- replicate(500, {
+  i &lt;- unlist(rows[sample(length(rows), replace = TRUE)])
+  again &lt;- prcomp(Z[i, ], scale. = TRUE)$rotation
+  abs(colSums(again * full$rotation))[1:3]       # |cosine|
+})
+print(round(apply(match, 1, quantile, c(0.05, 0.5)), 3))</code></pre></div><p class="fl"><a href="companion/chapter_08/listing_8_2.R" download>listing_8_2.R</a></p><details open><summary class="fl">Recorded output</summary><pre class="out" tabindex="0">share of variance 0.219 0.156 0.131 
+      PC1   PC2   PC3
+5%  0.988 0.949 0.724
+50% 0.996 0.988 0.954</pre></details></div></section><section><h2 id="figures">Figures</h2><figure id="figure-8-1"><figcaption class="strip"><b>Figure 8.1</b> What a kernel can fit, and what a margin forgets</figcaption><img src="assets/figures/fig_8_1.webp" loading="lazy" width="1800" height="665" alt="Left, kernel ridge fits to food security against consumption with 7 and 64 effective degrees of freedom; right, the score that minimises expected loss against the true probability, for squared, logistic and hinge loss."/><p class="note"><i>Note.</i> Left: Gaussian kernel ridge fits for 1,300 Ghana households, with means of ten equal groups. Widths are 0.1 and 1 doublings of consumption. Right: the score that minimises expected loss when the true probability of a 1 is as shown. Data: Banerjee et al. (2015b).</p></figure><figure id="figure-8-2"><figcaption class="strip"><b>Figure 8.2</b> Testing groups that were made to differ</figcaption><img src="assets/figures/fig_8_2.webp" loading="lazy" width="1800" height="651" alt="Tests after clustering: left, 50 points from one normal distribution split into two groups by k-means; right, dot plot of the share of tests that reject at 5 per cent for three settings and three ways of testing."/><p class="note"><i>Note.</i> There are no clusters in any of the data. Left: one sample divided by k-means; a <span class="m"><i>t</i></span> test on the first variable gives <span class="m"><i>p</i> = 0.00001</span>, the median value among 47 such samples. Right: share of tests at the 5 per cent level that reject, in 2,000 simulated samples a row (1,000 for 200 cases). The dashed line marks 5 per cent.</p></figure></section><section class="t"><h2 id="work">Data and practical work</h2><div class="panel" id="data-8"><h3 class="pt">Appendix 8A | Data sources</h3><p><b>Ghana Graduation survey.</b> Listing 8.1 and Figure 8.1 use the 2,598 households of Table 7.3. The components and the classifier use the 2,569 households and eight variables of Table 4.4. Sources and licence are given in Appendices 4A and 7A.</p><p><b>Simulated data.</b> Seeds: 801 for the split in Figure 8.1, 803 for the rejection rates, 13 to 59 for the samples on the left of Figure 8.2, 805 and 806 for Table 8.2 and the shuffled data, 810 for Listing 8.2.</p></div><div class="panel" id="practical-8"><h3 class="pt">Reproducibility and practical work</h3><ol><li><b>Two forms.</b> Run Listing 8.1 with 200, 1,000 and 2,500 cases and time both forms. Find the size at which the kernel form becomes impractical for you.</li><li><b>A component.</b> Apply Listing 8.2 to a set of variables from your work. Report which components you would be willing to name.</li><li><b>Groups.</b> Simulate data with no clusters in the shape of a data set you know. Cluster them, and record how convincing the result looks.</li></ol></div></section><section><h2 id="files">Files of this chapter</h2><div class="tw"><table><thead><tr><th scope="col">File</th><th scope="col" class="r">Size</th></tr></thead><tbody><tr><td><a href="companion/chapter_08/figures/fig_8_1.pdf">figures/fig_8_1.pdf</a></td><td class="r">12 kB</td></tr><tr><td><a href="companion/chapter_08/figures/fig_8_2.pdf">figures/fig_8_2.pdf</a></td><td class="r">12 kB</td></tr><tr><td><a href="companion/chapter_08/ghana_linear.csv">ghana_linear.csv</a></td><td class="r">69 kB</td></tr><tr><td><a href="companion/chapter_08/ghana_rules.csv">ghana_rules.csv</a></td><td class="r">129 kB</td></tr><tr><td><a href="companion/chapter_08/listing_8_1.py">listing_8_1.py</a></td><td class="r">1 kB</td></tr><tr><td><a href="companion/chapter_08/listing_8_1_output.txt">listing_8_1_output.txt</a></td><td class="r">1 kB</td></tr><tr><td><a href="companion/chapter_08/listing_8_2.R">listing_8_2.R</a></td><td class="r">1 kB</td></tr><tr><td><a href="companion/chapter_08/listing_8_2_output.txt">listing_8_2_output.txt</a></td><td class="r">1 kB</td></tr><tr><td><a href="companion/chapter_08/results/cluster_tests.csv">results/cluster_tests.csv</a></td><td class="r">1 kB</td></tr></tbody></table></div></section><nav class="pn" aria-label="Chapters"><a href="ch07.html">Chapter 7</a><a href="ch09.html">Chapter 9</a></nav></div></main>
+<footer><div class="w"><p>Statistical Learning for Data Science: Theory, Inference, Prediction, and Computational Applications. Felix Larry Essilfie, PhD. First edition, MetricScholar Press.</p><p>Companion version 1.0.0. The original companion materials are free to download and use for personal study, teaching and research. All other rights are reserved. Third-party data, software and fonts keep their own terms.</p><p><a href="mailto:books@metricscholar.com">books@metricscholar.com</a></p></div></footer><script src="assets/copy.js"></script></body></html>

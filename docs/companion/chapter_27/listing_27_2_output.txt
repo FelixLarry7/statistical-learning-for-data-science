@@ -1,0 +1,2 @@
+area 0.781  mean 22.0  slope 1.02  value 22.3 and 22.3
+area 0.782  mean 43.4  slope 0.98  value 1.7 and 22.8

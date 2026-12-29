@@ -1,0 +1,6 @@
+figure,alternative_text
+10.1,"Line chart of mean squared error against the ridge penalty on a logarithmic scale from 0.001 to 10. Variance falls steadily. Squared bias rises. Their total starts near 1.6, falls to 0.18 at a penalty of 0.31 and rises again to about 0.9. A dashed line marks least squares at 1.64. A shaded band covers penalties up to 0.071."
+10.2,"Line chart of the penalised coefficient against the least squares coefficient from minus 3 to 3. Least squares is the diagonal. Ridge is a straight line of half the slope. The lasso is zero between minus 1 and 1 and then runs parallel to the diagonal. The elastic net is zero between minus 0.5 and 0.5 and then rises with slope two thirds."
+10.3,"Two panels of coefficient paths as the penalty falls. In the lasso panel predictors 1 and 3 enter first and grow well above their partners 2 and 4, which enter late. In the elastic net panel each pair enters together and the partners stay closer. Sixteen null predictors enter near the end with small coefficients."
+10.4,"Two panels, for 5 and 20 real effects, showing the prediction risk of ridge and the elastic net divided by that of the lasso in 54 settings. Exact values are in pilotA_prediction.csv."
+10.5,"Dot plot of interval coverage in 54 settings for four methods against a nominal 95 per cent. Exact values are in pilotA_inference.csv."

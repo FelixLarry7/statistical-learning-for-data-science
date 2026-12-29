@@ -1,0 +1,6 @@
+p=0.50 t=0.02  exact 2.3e-01  Hoeffding 7.3e-01  Bernstein 7.3e-01
+p=0.50 t=0.04  exact 6.1e-02  Hoeffding 2.8e-01  Bernstein 2.9e-01
+p=0.50 t=0.06  exact 9.3e-03  Hoeffding 5.6e-02  Bernstein 6.3e-02
+p=0.05 t=0.02  exact 4.8e-02  Hoeffding 7.3e-01  Bernstein 2.3e-01
+p=0.05 t=0.04  exact 5.7e-04  Hoeffding 2.8e-01  Bernstein 4.9e-03
+p=0.05 t=0.06  exact 1.1e-06  Hoeffding 5.6e-02  Bernstein 2.0e-05

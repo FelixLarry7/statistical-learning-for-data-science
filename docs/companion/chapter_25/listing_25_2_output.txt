@@ -1,0 +1,15 @@
+village + factor(wave) : 0.1194 clustered s.e. 0.077 
+vw : -0.057 clustered s.e. 0.067 
+              
+               stayed switched
+  ciwangi5         28        4
+  ciwangi6         27        1
+  gunungwangi3     33        2
+  gunungwangi4     31        1
+  gunungwangi5     30        1
+  malausma5        25        4
+  malausma6        17        8
+  sukaambit2       17        3
+  sukaambit4        7       11
+  sukaambit5        1        4
+  sukaambit6        2        3

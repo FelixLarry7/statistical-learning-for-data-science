@@ -1,0 +1,33 @@
+# Statistical Learning for Data Science
+## Theory, Inference, Prediction, and Computational Applications
+
+**Felix Larry Essilfie, PhD** · First edition · Advanced Data Science · MetricScholar Press
+
+This is the companion to the textbook. It holds the 67 printed listings in Python and R with their recorded output, the chapter data, the 85 figures, the numbers behind figures and tables, and full proofs of seven theorems.
+
+- `docs/companion/chapter_01` to `chapter_30`: the files of each chapter
+- `docs/companion/proofs`: full proofs of Theorems 1.5, 2.3, 3.1, 3.4, 12.7, 13.1 and 18.6
+- `docs/downloads/SLDS-Companion-1.0.0.zip`: everything in one archive
+- `docs/index.html`: the reader website, which also works offline
+
+## Run a listing
+
+```sh
+cd docs/companion/chapter_09
+python listing_9_1.py
+Rscript listing_9_2.R
+```
+
+`docs/companion/environment.csv` records the versions of Python, R and the packages. `python verify.py` compares every file with its recorded fingerprint.
+
+## What has been checked
+
+The text, code, figures and proofs were drafted with Claude, an AI system made by Anthropic, at the author’s direction. The drafter has rerun every listing. No independent person has verified the proofs or the computations.
+
+## Citation and permissions
+
+Essilfie, F. L. (2027). *Statistical learning for data science: Theory, inference, prediction, and computational applications*. MetricScholar Press.
+
+Copyright © 2027 Felix Larry Essilfie. The original companion materials are free to download and use for personal study, teaching and research. All other rights are reserved. Third-party data, software and fonts keep their own terms. See [LICENSE.md](LICENSE.md).
+
+For corrections, write to books@metricscholar.com with the section and what you found. Leave out private records and passwords.

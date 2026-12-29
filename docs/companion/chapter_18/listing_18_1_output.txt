@@ -1,0 +1,5 @@
+raw difference     0.5953
+outcome regression 0.2612
+weighting          0.2489
+augmented          0.2488
+standard error     0.0378
