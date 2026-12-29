@@ -5,7 +5,7 @@
 
 [Open the companion website](https://felixlarry7.github.io/statistical-learning-for-data-science/) · [Download everything](https://felixlarry7.github.io/statistical-learning-for-data-science/downloads/SLDS-Companion-1.0.0.zip) · [Browser experiment](https://felixlarry7.github.io/statistical-learning-for-data-science/lab.html) · [Zenodo archive](https://doi.org/10.5281/zenodo.25758012)
 
-This is the companion to the textbook. It holds the 67 printed listings in Python and R with their recorded output, the chapter data, the 85 figures, the numbers behind figures and tables, and full proofs of seven theorems.
+This is the companion to the textbook. It holds the 67 printed listings in Python and R with their recorded results, the chapter data, the 85 figures, the numbers behind figures and tables, and full proofs of seven theorems.
 
 - `docs/companion/chapter_01` to `chapter_30`: the files of each chapter
 - `docs/companion/proofs`: full proofs of Theorems 1.5, 2.3, 3.1, 3.4, 12.7, 13.1 and 18.6
