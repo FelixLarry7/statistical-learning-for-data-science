@@ -3,7 +3,7 @@
 
 **Felix Larry Essilfie, PhD** · First edition · Advanced Data Science · MetricScholar Press
 
-[Open the companion website](https://felixlarry7.github.io/statistical-learning-for-data-science/) · [Download everything](https://felixlarry7.github.io/statistical-learning-for-data-science/downloads/SLDS-Companion-1.0.0.zip) · [Browser experiment](https://felixlarry7.github.io/statistical-learning-for-data-science/lab.html)
+[Open the companion website](https://felixlarry7.github.io/statistical-learning-for-data-science/) · [Download everything](https://felixlarry7.github.io/statistical-learning-for-data-science/downloads/SLDS-Companion-1.0.0.zip) · [Browser experiment](https://felixlarry7.github.io/statistical-learning-for-data-science/lab.html) · [Zenodo archive](https://doi.org/10.5281/zenodo.25758012)
 
 This is the companion to the textbook. It holds the 67 printed listings in Python and R with their recorded output, the chapter data, the 85 figures, the numbers behind figures and tables, and full proofs of seven theorems.
 
@@ -30,7 +30,7 @@ The text, code, figures and proofs were drafted with Claude, an AI system made b
 
 Essilfie, F. L. (2027). *Statistical learning for data science: Theory, inference, prediction, and computational applications*. MetricScholar Press.
 
-Essilfie, F. L. (2026). *Statistical learning for data science: First-edition companion* (Version 1.0.0) [Computer software]. MetricScholar Press. https://felixlarry7.github.io/statistical-learning-for-data-science/
+Essilfie, F. L. (2026). *Statistical learning for data science: First-edition companion* (Version 1.0.0) [Computer software]. MetricScholar Press. https://doi.org/10.5281/zenodo.25758012
 
 Copyright © 2027 Felix Larry Essilfie. The original companion materials are free to download and use for personal study, teaching and research. All other rights are reserved. Third-party data, software and fonts keep their own terms. See [LICENSE.md](LICENSE.md).
 
